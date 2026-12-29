@@ -3,146 +3,284 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إدارة كورة 75</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+  <title>إدارة كورة 75 - الأدمن</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-    body { background: #0b0f14; color: #f3f6fa; padding: 20px; }
-    .wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 16px; }
-    .card { background: #131a22; border: 1px solid #232f3d; border-radius: 14px; padding: 16px; display: grid; gap: 12px; }
-    input, select, button {
-      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #2c3a4c;
-      background: #0b0f14; color: #fff; font-size: 0.95rem;
+    :root {
+      --bg: #0b1113; --card: #121b1e; --border: #223237;
+      --accent: #10b981; --danger: #ef4444; --text: #f1f5f9; --muted: #94a3b8;
     }
-    button { background: #10b981; color: #052e1e; font-weight: 800; border: 0; cursor: pointer; }
-    .danger { background: #ef4444; color: #fff; width: auto; padding: 7px 12px; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #232f3d; }
-    .hide { display: none; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+    input, select, textarea {
+      background: #0b1113; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 10px; font-size: 13px; width: 100%;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    button {
+      background: #1a282d; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 13px; cursor: pointer; font-weight: 700; font-size: 13px;
+    }
+    button.primary { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    button.danger { background: rgba(239,68,68,.16); color: #fca5a5; border-color: rgba(239,68,68,.35); }
+    .match-item {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; margin-top: 8px; background: #0d1417;
+    }
+    .status { font-size: 13px; color: #a7f3d0; min-height: 20px; }
+    a { color: #6ee7b7; text-decoration: none; font-size: 13px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h2>لوحة تحكم كورة 75</h2>
+    <header>
+      <h1>لوحة تحكم كورة 75</h1>
+      <a href="./index.html">← الرجوع للموقع الرئيسي</a>
+    </header>
 
-    <div class="card" id="loginCard">
-      <h3>تسجيل الدخول</h3>
-      <input type="email" id="email" placeholder="البريد الإلكتروني" />
-      <input type="password" id="password" placeholder="كلمة المرور" />
-      <button id="loginBtn">دخول</button>
-      <p id="loginMsg" style="color:#fca5a5; font-size:0.9rem;"></p>
-    </div>
-
-    <div class="card hide" id="panelCard">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3>إضافة / تحديث مباراة</h3>
-        <button id="logoutBtn" class="danger">خروج</button>
+    <section class="card">
+      <strong>إعداد الحفظ المباشر لـ GitHub (اختياري)</strong>
+      <div class="grid" style="margin-top:10px">
+        <label>المالك / المستودع
+          <input id="repo" value="hareth75/koora-75" />
+        </label>
+        <label>الفرع
+          <input id="branch" value="main" />
+        </label>
+        <label>GitHub Token (يُحفظ في المتصفح فقط)
+          <input id="token" type="password" placeholder="ghp_..." />
+        </label>
       </div>
-      <input type="text" id="home" placeholder="الفريق الأول (مثال: الأهلي)" />
-      <input type="text" id="away" placeholder="الفريق الثاني (مثال: الهلال)" />
-      <input type="text" id="league" placeholder="البطولة (مثال: دوري روشن)" />
-      <input type="text" id="time" placeholder="الوقت (مثال: 22:00)" />
-      <input type="text" id="score" placeholder="النتيجة (مثال: 1 - 0 أو vs)" />
-      <select id="status">
-        <option value="upcoming">قادمة</option>
-        <option value="live">مباشر الآن</option>
-      </select>
-      <input type="url" id="server1" placeholder="رابط سيرفر 1 (embed أو m3u8 أو youtube)" />
-      <input type="url" id="server2" placeholder="رابط سيرفر 2 (اختياري)" />
-      <input type="url" id="server3" placeholder="رابط سيرفر 3 (اختياري)" />
-      <button id="saveBtn">حفظ المباراة</button>
-    </div>
+      <div class="row">
+        <button id="saveToken">حفظ التوكن محلياً</button>
+        <button id="reloadFiles">إعادة تحميل matches.json و streams.json</button>
+        <button class="primary" id="publishBoth">رفع الاثنين إلى GitHub</button>
+      </div>
+      <div class="status" id="status"></div>
+    </section>
 
-    <div class="card hide" id="listCard">
-      <h3>المباريات الحالية</h3>
-      <div id="adminMatches"></div>
-    </div>
+    <section class="card">
+      <strong>إضافة مباراة جديدة + رابط بث</strong>
+      <div class="grid" style="margin-top:10px">
+        <label>البطولة <input id="league" placeholder="دوري روشن السعودي" /></label>
+        <label>الفريق الأول <input id="homeName" placeholder="الأهلي" /></label>
+        <label>الفريق الثاني <input id="awayName" placeholder="الاتحاد" /></label>
+        <label>الحالة
+          <select id="statusSelect">
+            <option value="live">مباشر</option>
+            <option value="upcoming">قادمة</option>
+            <option value="finished">انتهت</option>
+          </select>
+        </label>
+        <label>الوقت / الدقيقة <input id="time" placeholder="67' أو 22:00" /></label>
+        <label>نتيجة الأول <input id="homeScore" type="number" placeholder="0" /></label>
+        <label>نتيجة الثاني <input id="awayScore" type="number" placeholder="0" /></label>
+        <label>نوع البث
+          <select id="streamType">
+            <option value="iframe">iframe</option>
+            <option value="hls">hls (m3u8)</option>
+          </select>
+        </label>
+        <label style="grid-column: 1 / -1">رابط البث <input id="streamUrl" placeholder="https://..." /></label>
+      </div>
+      <div class="row">
+        <button class="primary" id="addMatch">إضافة المباراة</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <strong>المباريات الحالية (احذف أو أضف بث لأي مباراة)</strong>
+      <div id="matchesList"></div>
+    </section>
+
+    <section class="card">
+      <strong>تصدير / نسخ يدوي (لو ما تستخدم Token)</strong>
+      <div class="row">
+        <button id="copyMatches">نسخ matches.json</button>
+        <button id="copyStreams">نسخ streams.json</button>
+      </div>
+      <div class="grid" style="margin-top:10px">
+        <label>matches.json <textarea id="matchesOut" rows="8"></textarea></label>
+        <label>streams.json <textarea id="streamsOut" rows="8"></textarea></label>
+      </div>
+    </section>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+  <script>
+    const FALLBACK_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" rx="8" fill="#1e293b"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#94a3b8" font-size="14" font-family="sans-serif">FC</text></svg>`);
+    let matches = [];
+    let streams = { byId: {}, byTeams: {}, default: [] };
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDczqYxmEPlasPCQZksuAXziqawDrvjcgg",
-      authDomain: "alhareth-live.firebaseapp.com",
-      projectId: "alhareth-live",
-      storageBucket: "alhareth-live.firebasestorage.app",
-      messagingSenderId: "627794256593",
-      appId: "1:627794256593:web:f84f182ea935aed6b55bf0",
-      measurementId: "G-MN7WB2067Q"
-    };
+    const setStatus = (msg) => { document.getElementById("status").textContent = msg; };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    const loginCard = document.getElementById("loginCard");
-    const panelCard = document.getElementById("panelCard");
-    const listCard = document.getElementById("listCard");
-    const adminMatches = document.getElementById("adminMatches");
-
-    document.getElementById("loginBtn").onclick = async () => {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-      } catch (e) {
-        document.getElementById("loginMsg").textContent = "بيانات الدخول غير صحيحة";
-      }
-    };
-
-    document.getElementById("logoutBtn").onclick = () => signOut(auth);
-
-    document.getElementById("saveBtn").onclick = async () => {
-      const home = document.getElementById("home").value.trim();
-      const away = document.getElementById("away").value.trim();
-      if (!home || !away) return alert("اكتب اسم الفريقين");
-
-      await addDoc(collection(db, "matches"), {
-        home,
-        away,
-        league: document.getElementById("league").value.trim(),
-        time: document.getElementById("time").value.trim(),
-        score: document.getElementById("score").value.trim() || "vs",
-        status: document.getElementById("status").value,
-        server1: document.getElementById("server1").value.trim(),
-        server2: document.getElementById("server2").value.trim(),
-        server3: document.getElementById("server3").value.trim()
+    function normalize(raw) {
+      const list = Array.isArray(raw) ? raw : Array.isArray(raw?.response) ? raw.response : [];
+      return list.map((item, idx) => {
+        if (item.home && item.away) {
+          return {
+            id: String(item.id ?? Date.now() + idx),
+            league: item.league || "بطولة",
+            leagueLogo: item.leagueLogo || FALLBACK_LOGO,
+            status: item.status || "upcoming",
+            time: item.time || "",
+            home: { name: item.home.name || "فريق 1", logo: item.home.logo || FALLBACK_LOGO, score: item.home.score ?? null },
+            away: { name: item.away.name || "فريق 2", logo: item.away.logo || FALLBACK_LOGO, score: item.away.score ?? null }
+          };
+        }
+        const sc = item.fixture?.status?.short || "NS";
+        const status = ["1H","2H","HT","ET","P","LIVE"].includes(sc) ? "live" : ["FT","AET","PEN"].includes(sc) ? "finished" : "upcoming";
+        return {
+          id: String(item.fixture?.id ?? Date.now() + idx),
+          league: item.league?.name || "بطولة",
+          leagueLogo: item.league?.logo || FALLBACK_LOGO,
+          status,
+          time: status === "live" ? `${item.fixture?.status?.elapsed || ""}’` : (item.fixture?.date || "").slice(11,16),
+          home: { name: item.teams?.home?.name || "فريق 1", logo: item.teams?.home?.logo || FALLBACK_LOGO, score: item.goals?.home ?? null },
+          away: { name: item.teams?.away?.name || "فريق 2", logo: item.teams?.away?.logo || FALLBACK_LOGO, score: item.goals?.away ?? null }
+        };
       });
+    }
 
-      ["home", "away", "league", "time", "score", "server1", "server2", "server3"].forEach(id => {
-        document.getElementById(id).value = "";
-      });
-      alert("تم حفظ المباراة وظهرت للناس فوراً");
+    function syncOutputs() {
+      document.getElementById("matchesOut").value = JSON.stringify(matches, null, 2);
+      document.getElementById("streamsOut").value = JSON.stringify(streams, null, 2);
+      const listEl = document.getElementById("matchesList");
+      listEl.innerHTML = matches.length ? matches.map((m) => {
+        const hasStream = (streams.byId?.[m.id]?.length || 0) > 0;
+        return `
+          <div class="match-item">
+            <div>
+              <strong>${m.home.name} × ${m.away.name}</strong>
+              <div style="font-size:12px;color:#94a3b8">${m.league} | ${m.status} | بث: ${hasStream ? "مضاف" : "لا يوجد"}</div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button onclick="setStreamFor('${m.id}')">تعديل البث</button>
+              <button class="danger" onclick="deleteMatch('${m.id}')">حذف المباراة</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div style="color:#94a3b8;margin-top:8px">لا توجد مباريات.</div>`;
+    }
+
+    window.deleteMatch = (id) => {
+      matches = matches.filter((m) => m.id !== String(id));
+      delete streams.byId[String(id)];
+      syncOutputs();
+      setStatus("تم حذف المباراة من القائمة — اضغط «رفع الاثنين إلى GitHub» أو انسخ JSON.");
     };
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        loginCard.classList.add("hide");
-        panelCard.classList.remove("hide");
-        listCard.classList.remove("hide");
-        onSnapshot(collection(db, "matches"), (snap) => {
-          adminMatches.innerHTML = "";
-          snap.forEach(d => {
-            const m = d.data();
-            const row = document.createElement("div");
-            row.className = "row";
-            row.innerHTML = `<span>${m.home} vs ${m.away} (${m.status === "live" ? "مباشر" : "قادمة"})</span>`;
-            const del = document.createElement("button");
-            del.textContent = "حذف";
-            del.className = "danger";
-            del.onclick = () => deleteDoc(doc(db, "matches", d.id));
-            row.appendChild(del);
-            adminMatches.appendChild(row);
-          });
-        });
+    window.setStreamFor = (id) => {
+      const url = prompt("أدخل رابط البث (اتركه فارغاً لحذفه):", streams.byId?.[id]?.[0]?.url || "");
+      if (url === null) return;
+      if (!url.trim()) {
+        delete streams.byId[id];
       } else {
-        loginCard.classList.remove("hide");
-        panelCard.classList.add("hide");
-        listCard.classList.add("hide");
+        const type = url.includes(".m3u8") ? "hls" : "iframe";
+        streams.byId[id] = [{ label: "سيرفر 1", type, url: url.trim() }];
+      }
+      syncOutputs();
+      setStatus("تم تحديث رابط البث للمباراة.");
+    };
+
+    document.getElementById("addMatch").addEventListener("click", () => {
+      const home = document.getElementById("homeName").value.trim();
+      const away = document.getElementById("awayName").value.trim();
+      if (!home || !away) return alert("اكتب اسم الفريقين.");
+      const id = String(Date.now());
+      const hScore = document.getElementById("homeScore").value;
+      const aScore = document.getElementById("awayScore").value;
+
+      matches.unshift({
+        id,
+        league: document.getElementById("league").value.trim() || "بطولة مضافة",
+        leagueLogo: FALLBACK_LOGO,
+        status: document.getElementById("statusSelect").value,
+        time: document.getElementById("time").value.trim() || "مباشر",
+        home: { name: home, logo: FALLBACK_LOGO, score: hScore === "" ? null : Number(hScore) },
+        away: { name: away, logo: FALLBACK_LOGO, score: aScore === "" ? null : Number(aScore) }
+      });
+
+      const url = document.getElementById("streamUrl").value.trim();
+      if (url) {
+        streams.byId[id] = [{ label: "سيرفر 1", type: document.getElementById("streamType").value, url }];
+      }
+      syncOutputs();
+      setStatus("تمت إضافة المباراة.");
+    });
+
+    async function loadFiles() {
+      setStatus("جاري تحميل الملفات...");
+      try {
+        const [mRes, sRes] = await Promise.all([
+          fetch(`./matches.json?t=${Date.now()}`, { cache: "no-store" }),
+          fetch(`./streams.json?t=${Date.now()}`, { cache: "no-store" })
+        ]);
+        if (mRes.ok) matches = normalize(await mRes.json());
+        if (sRes.ok) streams = await sRes.json();
+        streams.byId = streams.byId || {};
+        streams.byTeams = streams.byTeams || {};
+        streams.default = streams.default || [];
+        syncOutputs();
+        setStatus(`تم التحميل (${matches.length} مباراة).`);
+      } catch (e) {
+        syncOutputs();
+        setStatus("تعذر التحميل التلقائي — يمكنك الإضافة يدوياً.");
+      }
+    }
+
+    async function upsertFile(repo, branch, token, path, content) {
+      const api = `https://api.github.com/repos/${repo}/contents/${path}`;
+      const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
+      let sha;
+      const getRes = await fetch(`${api}?ref=${encodeURIComponent(branch)}`, { headers });
+      if (getRes.ok) sha = (await getRes.json()).sha;
+
+      const body = {
+        message: `Update ${path} from admin`,
+        branch,
+        content: btoa(unescape(encodeURIComponent(JSON.stringify(content, null, 2)))),
+        ...(sha ? { sha } : {})
+      };
+      const putRes = await fetch(api, {
+        method: "PUT",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!putRes.ok) throw new Error(`${path}: HTTP ${putRes.status}`);
+    }
+
+    document.getElementById("saveToken").addEventListener("click", () => {
+      localStorage.setItem("koora75_gh_token", document.getElementById("token").value.trim());
+      setStatus("تم حفظ التوكن في هذا المتصفح فقط.");
+    });
+
+    document.getElementById("publishBoth").addEventListener("click", async () => {
+      const repo = document.getElementById("repo").value.trim();
+      const branch = document.getElementById("branch").value.trim() || "main";
+      const token = document.getElementById("token").value.trim() || localStorage.getItem("koora75_gh_token") || "";
+      if (!token) return alert("حط GitHub Token أولاً أو استخدم النسخ اليدوي.");
+      try {
+        setStatus("جاري الرفع إلى GitHub...");
+        await upsertFile(repo, branch, token, "matches.json", matches);
+        await upsertFile(repo, branch, token, "streams.json", streams);
+        setStatus("تم رفع matches.json و streams.json بنجاح!");
+      } catch (e) {
+        setStatus("فشل الرفع: " + e.message);
       }
     });
+
+    document.getElementById("copyMatches").addEventListener("click", () => navigator.clipboard?.writeText(document.getElementById("matchesOut").value));
+    document.getElementById("copyStreams").addEventListener("click", () => navigator.clipboard?.writeText(document.getElementById("streamsOut").value));
+    document.getElementById("reloadFiles").addEventListener("click", loadFiles);
+
+    document.getElementById("token").value = localStorage.getItem("koora75_gh_token") || "";
+    loadFiles();
   </script>
 </body>
 </html>
