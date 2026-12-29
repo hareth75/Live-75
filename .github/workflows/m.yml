@@ -1,0 +1,39 @@
+name: Update Matches Schedule
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-matches:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch today's matches
+        env:
+          API_KEY: ${{ secrets.FOOTBALL_API_KEY }}
+        run: |
+          TODAY=$(date -u +%F)
+          curl -s -H "X-Auth-Token: $API_KEY" \
+            "https://api.football-data.org/v4/matches?dateFrom=${TODAY}&dateTo=${TODAY}" \
+            -o matches.json
+          head -c 200 matches.json
+          echo ""
+
+      - name: Commit and push matches.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add matches.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Update matches schedule"
+            git push
+          fi
