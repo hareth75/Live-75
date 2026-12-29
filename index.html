@@ -213,6 +213,47 @@
         renderMatches();
       };
     });
+async function loadMatchesFromJson() {
+  try {
+    const res = await fetch(`./matches.json?t=${Date.now()}`, { cache: "no-store" });
+    const data = await res.json();
+    const list = Array.isArray(data.response) ? data.response : [];
+    if (!list.length) return;
+
+    matches = list.map((m, idx) => ({
+      id: m.fixture?.id ?? idx,
+      league: m.league?.name ?? "",
+      home: m.teams?.home?.name ?? "",
+      away: m.teams?.away?.name ?? "",
+      homeLogo: m.teams?.home?.logo ?? "",
+      awayLogo: m.teams?.away?.logo ?? "",
+      homeGoals: m.goals?.home ?? null,
+      awayGoals: m.goals?.away ?? null,
+      status: m.fixture?.status?.short ?? "",
+      date: m.fixture?.date ?? "",
+      servers: [],
+    }));
+
+    renderMatches();
+
+    if (!activeMatch && matches.length) {
+      const liveMatch =
+        matches.find((x) => ["1H", "2H", "HT", "ET", "P", "LIVE"].includes(x.status)) ||
+        matches[0];
+      activeMatch = liveMatch;
+      if (typeof titleEl !== "undefined" && titleEl) {
+        titleEl.textContent = `${liveMatch.home} vs ${liveMatch.away}`;
+      }
+      if (typeof renderServers === "function") {
+        renderServers(liveMatch);
+      }
+    }
+  } catch (e) {
+    console.error("matches.json load error:", e);
+  }
+}
+
+loadMatchesFromJson();
 
     onSnapshot(collection(db, "matches"), (snap) => {
       matches = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
