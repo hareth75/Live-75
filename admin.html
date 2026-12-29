@@ -33,6 +33,11 @@
       gap: 10px; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 12px;
       padding: 10px 12px; margin-top: 8px; background: #0d1417;
     }
+    .server-row {
+      display: grid; grid-template-columns: 1fr 120px 2fr auto; gap: 8px;
+      align-items: center; margin-top: 8px;
+    }
+    @media (max-width: 700px) { .server-row { grid-template-columns: 1fr; } }
     .status { font-size: 13px; color: #a7f3d0; min-height: 20px; }
     a { color: #6ee7b7; text-decoration: none; font-size: 13px; }
   </style>
@@ -47,26 +52,32 @@
     <section class="card">
       <strong>إعداد الحفظ المباشر لـ GitHub (اختياري)</strong>
       <div class="grid" style="margin-top:10px">
-        <label>المالك / المستودع
-          <input id="repo" value="hareth75/koora-75" />
-        </label>
-        <label>الفرع
-          <input id="branch" value="main" />
-        </label>
-        <label>GitHub Token (يُحفظ في المتصفح فقط)
-          <input id="token" type="password" placeholder="ghp_..." />
-        </label>
+        <label>المالك / المستودع <input id="repo" value="hareth75/koora-75" /></label>
+        <label>الفرع <input id="branch" value="main" /></label>
+        <label>GitHub Token <input id="token" type="password" placeholder="ghp_..." /></label>
       </div>
       <div class="row">
         <button id="saveToken">حفظ التوكن محلياً</button>
-        <button id="reloadFiles">إعادة تحميل matches.json و streams.json</button>
+        <button id="reloadFiles">إعادة تحميل الملفات</button>
         <button class="primary" id="publishBoth">رفع الاثنين إلى GitHub</button>
       </div>
       <div class="status" id="status"></div>
     </section>
 
+    <section class="card" id="serversEditor" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong id="serversTitle">سيرفرات المباراة</strong>
+        <button id="addServerRow">+ إضافة سيرفر</button>
+      </div>
+      <div id="serversRows"></div>
+      <div class="row">
+        <button class="primary" id="saveServersBtn">حفظ السيرفرات للمباراة</button>
+        <button id="closeServersBtn">إغلاق</button>
+      </div>
+    </section>
+
     <section class="card">
-      <strong>إضافة مباراة جديدة + رابط بث</strong>
+      <strong>إضافة مباراة جديدة + سيرفر أول (اختياري)</strong>
       <div class="grid" style="margin-top:10px">
         <label>البطولة <input id="league" placeholder="دوري روشن السعودي" /></label>
         <label>الفريق الأول <input id="homeName" placeholder="الأهلي" /></label>
@@ -81,13 +92,13 @@
         <label>الوقت / الدقيقة <input id="time" placeholder="67' أو 22:00" /></label>
         <label>نتيجة الأول <input id="homeScore" type="number" placeholder="0" /></label>
         <label>نتيجة الثاني <input id="awayScore" type="number" placeholder="0" /></label>
-        <label>نوع البث
+        <label>نوع السيرفر 1
           <select id="streamType">
             <option value="iframe">iframe</option>
             <option value="hls">hls (m3u8)</option>
           </select>
         </label>
-        <label style="grid-column: 1 / -1">رابط البث <input id="streamUrl" placeholder="https://..." /></label>
+        <label style="grid-column: 1 / -1">رابط السيرفر 1 <input id="streamUrl" placeholder="https://..." /></label>
       </div>
       <div class="row">
         <button class="primary" id="addMatch">إضافة المباراة</button>
@@ -95,19 +106,19 @@
     </section>
 
     <section class="card">
-      <strong>المباريات الحالية (احذف أو أضف بث لأي مباراة)</strong>
+      <strong>المباريات الحالية</strong>
       <div id="matchesList"></div>
     </section>
 
     <section class="card">
-      <strong>تصدير / نسخ يدوي (لو ما تستخدم Token)</strong>
+      <strong>تصدير / نسخ يدوي</strong>
       <div class="row">
         <button id="copyMatches">نسخ matches.json</button>
         <button id="copyStreams">نسخ streams.json</button>
       </div>
       <div class="grid" style="margin-top:10px">
-        <label>matches.json <textarea id="matchesOut" rows="8"></textarea></label>
-        <label>streams.json <textarea id="streamsOut" rows="8"></textarea></label>
+        <label>matches.json <textarea id="matchesOut" rows="7"></textarea></label>
+        <label>streams.json <textarea id="streamsOut" rows="7"></textarea></label>
       </div>
     </section>
   </div>
@@ -116,6 +127,7 @@
     const FALLBACK_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" rx="8" fill="#1e293b"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#94a3b8" font-size="14" font-family="sans-serif">FC</text></svg>`);
     let matches = [];
     let streams = { byId: {}, byTeams: {}, default: [] };
+    let activeMatchId = null;
 
     const setStatus = (msg) => { document.getElementById("status").textContent = msg; };
 
@@ -152,15 +164,15 @@
       document.getElementById("streamsOut").value = JSON.stringify(streams, null, 2);
       const listEl = document.getElementById("matchesList");
       listEl.innerHTML = matches.length ? matches.map((m) => {
-        const hasStream = (streams.byId?.[m.id]?.length || 0) > 0;
+        const count = streams.byId?.[m.id]?.length || 0;
         return `
           <div class="match-item">
             <div>
               <strong>${m.home.name} × ${m.away.name}</strong>
-              <div style="font-size:12px;color:#94a3b8">${m.league} | ${m.status} | بث: ${hasStream ? "مضاف" : "لا يوجد"}</div>
+              <div style="font-size:12px;color:#94a3b8">${m.league} | ID: ${m.id} | السيرفرات: ${count}</div>
             </div>
             <div style="display:flex;gap:6px">
-              <button onclick="setStreamFor('${m.id}')">تعديل البث</button>
+              <button onclick="openServersEditor('${m.id}')">إدارة السيرفرات (${count})</button>
               <button class="danger" onclick="deleteMatch('${m.id}')">حذف المباراة</button>
             </div>
           </div>
@@ -168,24 +180,68 @@
       }).join("") : `<div style="color:#94a3b8;margin-top:8px">لا توجد مباريات.</div>`;
     }
 
+    function createServerRow(server = {}) {
+      const div = document.createElement("div");
+      div.className = "server-row";
+      div.innerHTML = `
+        <input class="s-label" placeholder="اسم السيرفر (مثال: سيرفر 1)" value="${(server.label || "").replace(/"/g, "&quot;")}" />
+        <select class="s-type">
+          <option value="iframe" ${server.type !== "hls" ? "selected" : ""}>iframe</option>
+          <option value="hls" ${server.type === "hls" ? "selected" : ""}>hls (m3u8)</option>
+        </select>
+        <input class="s-url" placeholder="https://..." value="${(server.url || "").replace(/"/g, "&quot;")}" />
+        <button type="button" class="danger" onclick="this.parentElement.remove()">حذف</button>
+      `;
+      return div;
+    }
+
+    window.openServersEditor = (id) => {
+      activeMatchId = String(id);
+      const match = matches.find((m) => m.id === activeMatchId);
+      const list = streams.byId?.[activeMatchId] || [];
+      document.getElementById("serversTitle").textContent = `سيرفرات: ${match ? `${match.home.name} × ${match.away.name}` : activeMatchId}`;
+      const rows = document.getElementById("serversRows");
+      rows.innerHTML = "";
+      if (list.length) {
+        list.forEach((s) => rows.appendChild(createServerRow(s)));
+      } else {
+        rows.appendChild(createServerRow({ label: "سيرفر 1", type: "iframe", url: "" }));
+      }
+      document.getElementById("serversEditor").style.display = "block";
+      document.getElementById("serversEditor").scrollIntoView({ behavior: "smooth" });
+    };
+
+    document.getElementById("addServerRow").addEventListener("click", () => {
+      const count = document.querySelectorAll("#serversRows .server-row").length + 1;
+      document.getElementById("serversRows").appendChild(createServerRow({ label: `سيرفر ${count}`, type: "iframe", url: "" }));
+    });
+
+    document.getElementById("saveServersBtn").addEventListener("click", () => {
+      if (!activeMatchId) return;
+      const items = [];
+      document.querySelectorAll("#serversRows .server-row").forEach((row, idx) => {
+        const url = row.querySelector(".s-url").value.trim();
+        if (!url) return;
+        const label = row.querySelector(".s-label").value.trim() || `سيرفر ${idx + 1}`;
+        const type = row.querySelector(".s-type").value;
+        items.push({ label, type, url });
+      });
+      if (items.length) streams.byId[activeMatchId] = items;
+      else delete streams.byId[activeMatchId];
+      syncOutputs();
+      setStatus(`تم حفظ ${items.length} سيرفر للمباراة.`);
+    });
+
+    document.getElementById("closeServersBtn").addEventListener("click", () => {
+      document.getElementById("serversEditor").style.display = "none";
+      activeMatchId = null;
+    });
+
     window.deleteMatch = (id) => {
       matches = matches.filter((m) => m.id !== String(id));
       delete streams.byId[String(id)];
       syncOutputs();
-      setStatus("تم حذف المباراة من القائمة — اضغط «رفع الاثنين إلى GitHub» أو انسخ JSON.");
-    };
-
-    window.setStreamFor = (id) => {
-      const url = prompt("أدخل رابط البث (اتركه فارغاً لحذفه):", streams.byId?.[id]?.[0]?.url || "");
-      if (url === null) return;
-      if (!url.trim()) {
-        delete streams.byId[id];
-      } else {
-        const type = url.includes(".m3u8") ? "hls" : "iframe";
-        streams.byId[id] = [{ label: "سيرفر 1", type, url: url.trim() }];
-      }
-      syncOutputs();
-      setStatus("تم تحديث رابط البث للمباراة.");
+      setStatus("تم حذف المباراة.");
     };
 
     document.getElementById("addMatch").addEventListener("click", () => {
@@ -230,7 +286,7 @@
         setStatus(`تم التحميل (${matches.length} مباراة).`);
       } catch (e) {
         syncOutputs();
-        setStatus("تعذر التحميل التلقائي — يمكنك الإضافة يدوياً.");
+        setStatus("تعذر التحميل التلقائي.");
       }
     }
 
