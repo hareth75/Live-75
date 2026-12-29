@@ -2,7 +2,7 @@ name: Update Matches Schedule
 
 on:
   schedule:
-   - cron: "*/30 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -20,9 +20,12 @@ jobs:
           API_KEY: ${{ secrets.FOOTBALL_API_KEY }}
         run: |
           TODAY=$(date -u +%F)
-          curl -fsSL -H "X-Auth-Token: $API_KEY" \
-            "https://api.football-data.org/v4/matches?dateFrom=${TODAY}&dateTo=${TODAY}" \
-            -o matches.json
+          STATUS=$(curl -s -w "%{http_code}" -o matches.json \
+            -H "X-Auth-Token: $API_KEY" \
+            "https://api.football-data.org/v4/matches?dateFrom=${TODAY}&dateTo=${TODAY}")
+          echo "HTTP status: $STATUS"
+          cat matches.json
+          test "$STATUS" -eq 200
 
       - name: Commit and push matches.json
         run: |
