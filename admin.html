@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة الحارث لايف</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: #0b0f14; color: #f3f6fa; padding: 20px; }
+    .wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 16px; }
+    .card { background: #131a22; border: 1px solid #232f3d; border-radius: 14px; padding: 16px; display: grid; gap: 12px; }
+    input, select, button {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #2c3a4c;
+      background: #0b0f14; color: #fff; font-size: 0.95rem;
+    }
+    button { background: #10b981; color: #052e1e; font-weight: 800; border: 0; cursor: pointer; }
+    .danger { background: #ef4444; color: #fff; width: auto; padding: 7px 12px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #232f3d; }
+    .hide { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h2>لوحة تحكم الحارث لايف</h2>
+
+    <div class="card" id="loginCard">
+      <h3>تسجيل الدخول</h3>
+      <input type="email" id="email" placeholder="البريد الإلكتروني" />
+      <input type="password" id="password" placeholder="كلمة المرور" />
+      <button id="loginBtn">دخول</button>
+      <p id="loginMsg" style="color:#fca5a5; font-size:0.9rem;"></p>
+    </div>
+
+    <div class="card hide" id="panelCard">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>إضافة / تحديث مباراة</h3>
+        <button id="logoutBtn" class="danger">خروج</button>
+      </div>
+      <input type="text" id="home" placeholder="الفريق الأول (مثال: الأهلي)" />
+      <input type="text" id="away" placeholder="الفريق الثاني (مثال: الهلال)" />
+      <input type="text" id="league" placeholder="البطولة (مثال: دوري روشن)" />
+      <input type="text" id="time" placeholder="الوقت (مثال: 22:00)" />
+      <input type="text" id="score" placeholder="النتيجة (مثال: 1 - 0 أو vs)" />
+      <select id="status">
+        <option value="upcoming">قادمة</option>
+        <option value="live">مباشر الآن</option>
+      </select>
+      <input type="url" id="server1" placeholder="رابط سيرفر 1 (embed أو m3u8 أو youtube)" />
+      <input type="url" id="server2" placeholder="رابط سيرفر 2 (اختياري)" />
+      <input type="url" id="server3" placeholder="رابط سيرفر 3 (اختياري)" />
+      <button id="saveBtn">حفظ المباراة</button>
+    </div>
+
+    <div class="card hide" id="listCard">
+      <h3>المباريات الحالية</h3>
+      <div id="adminMatches"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDczqYxmEPlasPCQZksuAXziqawDrvjcgg",
+      authDomain: "alhareth-live.firebaseapp.com",
+      projectId: "alhareth-live",
+      storageBucket: "alhareth-live.firebasestorage.app",
+      messagingSenderId: "627794256593",
+      appId: "1:627794256593:web:f84f182ea935aed6b55bf0",
+      measurementId: "G-MN7WB2067Q"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const loginCard = document.getElementById("loginCard");
+    const panelCard = document.getElementById("panelCard");
+    const listCard = document.getElementById("listCard");
+    const adminMatches = document.getElementById("adminMatches");
+
+    document.getElementById("loginBtn").onclick = async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (e) {
+        document.getElementById("loginMsg").textContent = "بيانات الدخول غير صحيحة";
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+    document.getElementById("saveBtn").onclick = async () => {
+      const home = document.getElementById("home").value.trim();
+      const away = document.getElementById("away").value.trim();
+      if (!home || !away) return alert("اكتب اسم الفريقين");
+
+      await addDoc(collection(db, "matches"), {
+        home,
+        away,
+        league: document.getElementById("league").value.trim(),
+        time: document.getElementById("time").value.trim(),
+        score: document.getElementById("score").value.trim() || "vs",
+        status: document.getElementById("status").value,
+        server1: document.getElementById("server1").value.trim(),
+        server2: document.getElementById("server2").value.trim(),
+        server3: document.getElementById("server3").value.trim()
+      });
+
+      ["home", "away", "league", "time", "score", "server1", "server2", "server3"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      alert("تم حفظ المباراة وظهرت للناس فوراً");
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginCard.classList.add("hide");
+        panelCard.classList.remove("hide");
+        listCard.classList.remove("hide");
+        onSnapshot(collection(db, "matches"), (snap) => {
+          adminMatches.innerHTML = "";
+          snap.forEach(d => {
+            const m = d.data();
+            const row = document.createElement("div");
+            row.className = "row";
+            row.innerHTML = `<span>${m.home} vs ${m.away} (${m.status === "live" ? "مباشر" : "قادمة"})</span>`;
+            const del = document.createElement("button");
+            del.textContent = "حذف";
+            del.className = "danger";
+            del.onclick = () => deleteDoc(doc(db, "matches", d.id));
+            row.appendChild(del);
+            adminMatches.appendChild(row);
+          });
+        });
+      } else {
+        loginCard.classList.remove("hide");
+        panelCard.classList.add("hide");
+        listCard.classList.add("hide");
+      }
+    });
+  </script>
+</body>
+</html>
