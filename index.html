@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>كورة 75 - البطولات والنتائج</title>
+  <title>كورة 75 - مشاهدة لايف</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     :root {
       --bg: #0b1113;
@@ -15,146 +16,82 @@
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-    }
-    .wrap { max-width: 860px; margin: 0 auto; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .wrap { max-width: 900px; margin: 0 auto; }
     header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      gap: 12px;
-      flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; gap: 10px; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 20px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
     .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     button, select {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 13px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 13px;
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px;
     }
     button.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .player-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; margin-bottom: 16px;
+    }
+    .player-top {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .player-title { font-weight: 800; font-size: 15px; }
+    .servers { display: flex; gap: 6px; flex-wrap: wrap; }
+    .stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      background: #050809; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .stage iframe, .stage video { width: 100%; height: 100%; border: 0; display: block; }
+    .empty-player {
+      height: 100%; display: flex; align-items: center; justify-content: center;
+      color: var(--muted); padding: 16px; text-align: center; font-size: 14px;
+    }
     .notice {
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      color: #a7f3d0;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      margin-bottom: 16px;
+      background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25);
+      color: #a7f3d0; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 16px;
     }
-    .leagues { display: grid; gap: 16px; }
-    .league-box {
-      background: var(--group-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-    }
+    .leagues { display: grid; gap: 14px; }
+    .league-box { background: var(--group-bg); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
     .league-head {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.02);
-      border: 0;
-      border-bottom: 1px solid var(--border);
-      border-radius: 0;
-      padding: 12px 16px;
-      text-align: right;
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255, 255, 255, 0.02); border: 0; border-bottom: 1px solid var(--border);
+      border-radius: 0; padding: 12px 16px; text-align: right;
     }
-    .league-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 15px;
-    }
+    .league-title { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
     .league-logo {
-      width: 26px;
-      height: 26px;
-      object-fit: contain;
-      background: var(--card);
-      border-radius: 6px;
-      padding: 3px;
-      border: 1px solid var(--border);
+      width: 26px; height: 26px; object-fit: contain; background: var(--card);
+      border-radius: 6px; padding: 3px; border: 1px solid var(--border);
     }
     .league-count {
-      font-size: 12px;
-      color: var(--muted);
-      background: var(--card);
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); background: var(--card);
+      padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
     }
-    .league-matches {
-      padding: 12px;
-      display: grid;
-      gap: 10px;
-    }
+    .league-matches { padding: 12px; display: grid; gap: 10px; }
     .league-box.collapsed .league-matches { display: none; }
-    .match {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-    .meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .badge {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 11px;
-    }
+    .match { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 11px; }
     .badge.live { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
     .badge.ns { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
     .badge.ft { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
-    .teams {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 10px;
-    }
+    .teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
     .team { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .team.away { justify-content: flex-end; text-align: left; }
     .team img {
-      width: 34px;
-      height: 34px;
-      object-fit: contain;
-      background: #0b1113;
-      border-radius: 8px;
-      padding: 4px;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
+      width: 34px; height: 34px; object-fit: contain; background: #0b1113;
+      border-radius: 8px; padding: 4px; border: 1px solid var(--border); flex-shrink: 0;
     }
     .team span { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .score {
-      font-size: 19px;
-      font-weight: 900;
-      padding: 6px 14px;
-      border-radius: 10px;
-      background: #0b1113;
-      border: 1px solid var(--border);
-      min-width: 78px;
-      text-align: center;
-      direction: ltr;
+      font-size: 18px; font-weight: 900; padding: 6px 12px; border-radius: 10px;
+      background: #0b1113; border: 1px solid var(--border); min-width: 78px; text-align: center; direction: ltr;
     }
+    .actions { display: flex; justify-content: flex-end; margin-top: 10px; gap: 8px; }
+    .watch-btn { background: var(--accent); color: #052e16; border-color: var(--accent); }
   </style>
 </head>
 <body>
@@ -162,15 +99,23 @@
     <header>
       <div class="brand"><span class="dot"></span> كورة 75</div>
       <div class="controls">
-        <select id="leagueSelect" aria-label="اختر بطولة">
-          <option value="all">كل البطولات</option>
-        </select>
+        <select id="leagueSelect"><option value="all">كل البطولات</option></select>
         <button class="active" data-filter="all">الكل</button>
         <button data-filter="live">مباشر الآن</button>
         <button data-filter="upcoming">قادمة</button>
-        <button data-filter="finished">انتهت</button>
+        <button id="toggleScores">إخفاء النتيجة</button>
       </div>
     </header>
+
+    <section class="player-box">
+      <div class="player-top">
+        <div class="player-title" id="playerTitle">اختر مباراة واضغط «مشاهدة البث»</div>
+        <div class="servers" id="servers"></div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="empty-player">لا يوجد بث شغال حالياً — أضف روابطك في ملف streams.json ثم اختر المباراة.</div>
+      </div>
+    </section>
 
     <div id="notice" class="notice">جاري تحميل المباريات...</div>
     <div id="leagues" class="leagues"></div>
@@ -181,87 +126,98 @@
       "data:image/svg+xml;utf8," +
       encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" rx="8" fill="#1e293b"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#94a3b8" font-size="14" font-family="sans-serif">FC</text></svg>`);
 
-    const DEMO_MATCHES = [
-      {
-        league: "دوري روشن السعودي",
-        leagueLogo: FALLBACK_LOGO,
-        status: "upcoming",
-        time: "22:00",
-        home: { name: "الأهلي", logo: FALLBACK_LOGO, score: null },
-        away: { name: "الاتحاد", logo: FALLBACK_LOGO, score: null }
-      },
-      {
-        league: "دوري أبطال أوروبا",
-        leagueLogo: FALLBACK_LOGO,
-        status: "live",
-        time: "67'",
-        home: { name: "ريال مدريد", logo: FALLBACK_LOGO, score: 2 },
-        away: { name: "بايرن ميونخ", logo: FALLBACK_LOGO, score: 1 }
-      },
-      {
-        league: "الدوري الإنجليزي الممتاز",
-        leagueLogo: FALLBACK_LOGO,
-        status: "finished",
-        time: "انتهت",
-        home: { name: "أرسنال", logo: FALLBACK_LOGO, score: 3 },
-        away: { name: "ليفربول", logo: FALLBACK_LOGO, score: 1 }
-      }
-    ];
-
+    let allMatches = [];
+    let streamsData = { byId: {}, byTeams: {}, default: [] };
     let currentStatus = "all";
     let currentLeague = "all";
-    let allMatches = [];
+    let hideScores = false;
+    let hlsInstance = null;
 
     function normalizeMatches(raw) {
       const list = Array.isArray(raw) ? raw : Array.isArray(raw?.response) ? raw.response : [];
-      return list.map((item) => {
+      return list.map((item, idx) => {
         if (item.home && item.away) {
           return {
+            id: String(item.id ?? idx),
             league: item.league || "بطولة غير مصنفة",
             leagueLogo: item.leagueLogo || FALLBACK_LOGO,
             status: item.status || "upcoming",
             time: item.time || "",
-            home: {
-              name: item.home.name || "فريق 1",
-              logo: item.home.logo || FALLBACK_LOGO,
-              score: item.home.score ?? null
-            },
-            away: {
-              name: item.away.name || "فريق 2",
-              logo: item.away.logo || FALLBACK_LOGO,
-              score: item.away.score ?? null
-            }
+            home: { name: item.home.name || "فريق 1", logo: item.home.logo || FALLBACK_LOGO, score: item.home.score ?? null },
+            away: { name: item.away.name || "فريق 2", logo: item.away.logo || FALLBACK_LOGO, score: item.away.score ?? null }
           };
         }
-
         const shortCode = item.fixture?.status?.short || "NS";
-        const status =
-          ["1H", "2H", "HT", "ET", "P", "LIVE"].includes(shortCode)
-            ? "live"
-            : ["FT", "AET", "PEN"].includes(shortCode)
-            ? "finished"
-            : "upcoming";
-
+        const status = ["1H", "2H", "HT", "ET", "P", "LIVE"].includes(shortCode)
+          ? "live"
+          : ["FT", "AET", "PEN"].includes(shortCode)
+          ? "finished"
+          : "upcoming";
         return {
+          id: String(item.fixture?.id ?? idx),
           league: item.league?.name || "بطولة غير مصنفة",
           leagueLogo: item.league?.logo || FALLBACK_LOGO,
           status,
-          time:
-            status === "live"
-              ? `${item.fixture?.status?.elapsed || ""}’`
-              : (item.fixture?.date || "").slice(11, 16),
-          home: {
-            name: item.teams?.home?.name || "فريق 1",
-            logo: item.teams?.home?.logo || FALLBACK_LOGO,
-            score: item.goals?.home ?? null
-          },
-          away: {
-            name: item.teams?.away?.name || "فريق 2",
-            logo: item.teams?.away?.logo || FALLBACK_LOGO,
-            score: item.goals?.away ?? null
-          }
+          time: status === "live" ? `${item.fixture?.status?.elapsed || ""}’` : (item.fixture?.date || "").slice(11, 16),
+          home: { name: item.teams?.home?.name || "فريق 1", logo: item.teams?.home?.logo || FALLBACK_LOGO, score: item.goals?.home ?? null },
+          away: { name: item.teams?.away?.name || "فريق 2", logo: item.teams?.away?.logo || FALLBACK_LOGO, score: item.goals?.away ?? null }
         };
       });
+    }
+
+    function getMatchStreams(match) {
+      const key = `${match.home.name} vs ${match.away.name}`;
+      if (streamsData.byId?.[match.id]?.length) return streamsData.byId[match.id];
+      if (streamsData.byTeams?.[key]?.length) return streamsData.byTeams[key];
+      return streamsData.default || [];
+    }
+
+    function playStream(source) {
+      const stage = document.getElementById("stage");
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+      if (!source || !source.url) {
+        stage.innerHTML = `<div class="empty-player">لا يوجد رابط بث مضاف لهذه المباراة في streams.json</div>`;
+        return;
+      }
+      if (source.type === "hls" || source.url.includes(".m3u8")) {
+        stage.innerHTML = `<video id="videoPlayer" controls autoplay playsinline></video>`;
+        const video = document.getElementById("videoPlayer");
+        if (window.Hls && Hls.isSupported()) {
+          hlsInstance = new Hls();
+          hlsInstance.loadSource(source.url);
+          hlsInstance.attachMedia(video);
+        } else {
+          video.src = source.url;
+        }
+      } else {
+        stage.innerHTML = `<iframe src="${source.url}" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>`;
+      }
+    }
+
+    function openMatchPlayer(matchId) {
+      const match = allMatches.find((m) => m.id === String(matchId));
+      if (!match) return;
+      const list = getMatchStreams(match);
+      document.getElementById("playerTitle").textContent = `${match.home.name} × ${match.away.name} (${match.league})`;
+      const serversEl = document.getElementById("servers");
+
+      if (!list.length) {
+        serversEl.innerHTML = "";
+        playStream(null);
+      } else {
+        serversEl.innerHTML = list
+          .map((s, i) => `<button type="button" class="${i === 0 ? "active" : ""}" data-idx="${i}">${s.label || `سيرفر ${i + 1}`}</button>`)
+          .join("");
+        serversEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            serversEl.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            playStream(list[Number(btn.dataset.idx)]);
+          });
+        });
+        playStream(list[0]);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function populateLeagueSelect() {
@@ -275,12 +231,10 @@
 
     function render() {
       const container = document.getElementById("leagues");
-
-      const filtered = allMatches.filter((m) => {
-        const matchStatus = currentStatus === "all" || m.status === currentStatus;
-        const matchLeague = currentLeague === "all" || m.league === currentLeague;
-        return matchStatus && matchLeague;
-      });
+      const filtered = allMatches.filter((m) =>
+        (currentStatus === "all" || m.status === currentStatus) &&
+        (currentLeague === "all" || m.league === currentLeague)
+      );
 
       if (!filtered.length) {
         container.innerHTML = `<div class="match">لا توجد مباريات مطابقة للفلتر الحالي.</div>`;
@@ -289,74 +243,73 @@
 
       const grouped = new Map();
       for (const m of filtered) {
-        if (!grouped.has(m.league)) {
-          grouped.set(m.league, { name: m.league, logo: m.leagueLogo, matches: [] });
-        }
+        if (!grouped.has(m.league)) grouped.set(m.league, { name: m.league, logo: m.leagueLogo, matches: [] });
         grouped.get(m.league).matches.push(m);
       }
 
-      container.innerHTML = [...grouped.values()]
-        .map((group) => {
-          const rows = group.matches
-            .map((m) => {
-              const badgeClass = m.status === "live" ? "live" : m.status === "finished" ? "ft" : "ns";
-              const badgeText = m.status === "live" ? "مباشر" : m.status === "finished" ? "انتهت" : "قادمة";
-              const scoreText =
-                m.home.score !== null && m.away.score !== null
-                  ? `${m.home.score} - ${m.away.score}`
-                  : "VS";
-
-              return `
-                <article class="match">
-                  <div class="meta">
-                    <span>${m.time || "—"}</span>
-                    <span class="badge ${badgeClass}">${badgeText}</span>
-                  </div>
-                  <div class="teams">
-                    <div class="team">
-                      <img src="${m.home.logo}" alt="${m.home.name}" onerror="this.src='${FALLBACK_LOGO}'" />
-                      <span title="${m.home.name}">${m.home.name}</span>
-                    </div>
-                    <div class="score">${scoreText}</div>
-                    <div class="team away">
-                      <span title="${m.away.name}">${m.away.name}</span>
-                      <img src="${m.away.logo}" alt="${m.away.name}" onerror="this.src='${FALLBACK_LOGO}'" />
-                    </div>
-                  </div>
-                </article>
-              `;
-            })
-            .join("");
+      container.innerHTML = [...grouped.values()].map((group) => {
+        const rows = group.matches.map((m) => {
+          const badgeClass = m.status === "live" ? "live" : m.status === "finished" ? "ft" : "ns";
+          const badgeText = m.status === "live" ? "مباشر" : m.status === "finished" ? "انتهت" : "قادمة";
+          const scoreText = hideScores
+            ? "مخفي"
+            : (m.home.score !== null && m.away.score !== null ? `${m.home.score} - ${m.away.score}` : "VS");
 
           return `
-            <section class="league-box">
-              <button type="button" class="league-head" onclick="this.parentElement.classList.toggle('collapsed')">
-                <span class="league-title">
-                  <img class="league-logo" src="${group.logo}" alt="${group.name}" onerror="this.src='${FALLBACK_LOGO}'" />
-                  <span>${group.name}</span>
-                </span>
-                <span class="league-count">${group.matches.length} مباراة</span>
-              </button>
-              <div class="league-matches">${rows}</div>
-            </section>
+            <article class="match">
+              <div class="meta">
+                <span>${m.time || "—"}</span>
+                <span class="badge ${badgeClass}">${badgeText}</span>
+              </div>
+              <div class="teams">
+                <div class="team">
+                  <img src="${m.home.logo}" alt="${m.home.name}" onerror="this.src='${FALLBACK_LOGO}'" />
+                  <span>${m.home.name}</span>
+                </div>
+                <div class="score">${scoreText}</div>
+                <div class="team away">
+                  <span>${m.away.name}</span>
+                  <img src="${m.away.logo}" alt="${m.away.name}" onerror="this.src='${FALLBACK_LOGO}'" />
+                </div>
+              </div>
+              <div class="actions">
+                <button type="button" class="watch-btn" onclick="openMatchPlayer('${m.id}')">مشاهدة البث</button>
+              </div>
+            </article>
           `;
-        })
-        .join("");
+        }).join("");
+
+        return `
+          <section class="league-box">
+            <button type="button" class="league-head" onclick="this.parentElement.classList.toggle('collapsed')">
+              <span class="league-title">
+                <img class="league-logo" src="${group.logo}" alt="${group.name}" onerror="this.src='${FALLBACK_LOGO}'" />
+                <span>${group.name}</span>
+              </span>
+              <span class="league-count">${group.matches.length} مباراة</span>
+            </button>
+            <div class="league-matches">${rows}</div>
+          </section>
+        `;
+      }).join("");
     }
 
-    async function loadMatches() {
+    async function init() {
       const notice = document.getElementById("notice");
+      try {
+        const sRes = await fetch(`./streams.json?t=${Date.now()}`, { cache: "no-store" });
+        if (sRes.ok) streamsData = await sRes.json();
+      } catch (_) {}
+
       try {
         const res = await fetch(`./matches.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
-        const normalized = normalizeMatches(data);
-        if (!normalized.length) throw new Error("Empty matches");
-        allMatches = normalized;
-        notice.textContent = `تم التحديث من matches.json (${allMatches.length} مباراة)`;
+        allMatches = normalizeMatches(data);
+        notice.textContent = `تم التحميل (${allMatches.length} مباراة) — اضغط «مشاهدة البث» لتشغيل السيرفر.`;
       } catch (e) {
-        allMatches = DEMO_MATCHES;
-        notice.textContent = "تعذر قراءة matches.json حالياً — يتم عرض بيانات تجريبية كبديل.";
+        allMatches = [];
+        notice.textContent = "تعذر قراءة matches.json حالياً.";
       }
       populateLeagueSelect();
       render();
@@ -376,7 +329,13 @@
       render();
     });
 
-    loadMatches();
+    document.getElementById("toggleScores").addEventListener("click", (e) => {
+      hideScores = !hideScores;
+      e.target.textContent = hideScores ? "إظهار النتيجة" : "إخفاء النتيجة";
+      render();
+    });
+
+    init();
   </script>
 </body>
 </html>
