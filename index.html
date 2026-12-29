@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>كورة 75 - النتائج والشعارات</title>
+  <title>كورة 75 - البطولات والنتائج</title>
   <style>
     :root {
       --bg: #0b1113;
       --card: #121b1e;
+      --group-bg: #0f171a;
       --border: #223237;
       --accent: #10b981;
-      --live: #ef4444;
       --text: #f1f5f9;
       --muted: #94a3b8;
     }
@@ -21,26 +21,27 @@
       color: var(--text);
       padding: 16px;
     }
-    .wrap { max-width: 820px; margin: 0 auto; }
+    .wrap { max-width: 860px; margin: 0 auto; }
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       gap: 12px;
       flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 20px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
-    button {
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, select {
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 10px;
       cursor: pointer;
       font-weight: 600;
+      font-size: 13px;
     }
     button.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
     .notice {
@@ -50,14 +51,62 @@
       padding: 10px 12px;
       border-radius: 10px;
       font-size: 13px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
-    .grid { display: grid; gap: 12px; }
+    .leagues { display: grid; gap: 16px; }
+    .league-box {
+      background: var(--group-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .league-head {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.02);
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      padding: 12px 16px;
+      text-align: right;
+    }
+    .league-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .league-logo {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      background: var(--card);
+      border-radius: 6px;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+    .league-count {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--card);
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .league-matches {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .league-box.collapsed .league-matches { display: none; }
     .match {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 12px 14px;
     }
     .meta {
       display: flex;
@@ -65,7 +114,7 @@
       align-items: center;
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .badge {
       padding: 3px 9px;
@@ -96,7 +145,7 @@
     }
     .team span { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .score {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 900;
       padding: 6px 14px;
       border-radius: 10px;
@@ -112,7 +161,10 @@
   <div class="wrap">
     <header>
       <div class="brand"><span class="dot"></span> كورة 75</div>
-      <div class="filters">
+      <div class="controls">
+        <select id="leagueSelect" aria-label="اختر بطولة">
+          <option value="all">كل البطولات</option>
+        </select>
         <button class="active" data-filter="all">الكل</button>
         <button data-filter="live">مباشر الآن</button>
         <button data-filter="upcoming">قادمة</button>
@@ -121,7 +173,7 @@
     </header>
 
     <div id="notice" class="notice">جاري تحميل المباريات...</div>
-    <div id="matches" class="grid"></div>
+    <div id="leagues" class="leagues"></div>
   </div>
 
   <script>
@@ -131,21 +183,24 @@
 
     const DEMO_MATCHES = [
       {
-        league: "دوري أبطال أوروبا",
-        status: "live",
-        time: "67'",
-        home: { name: "ريال مدريد", logo: FALLBACK_LOGO, score: 2 },
-        away: { name: "بايرن ميونخ", logo: FALLBACK_LOGO, score: 1 }
-      },
-      {
         league: "دوري روشن السعودي",
+        leagueLogo: FALLBACK_LOGO,
         status: "upcoming",
         time: "22:00",
         home: { name: "الأهلي", logo: FALLBACK_LOGO, score: null },
         away: { name: "الاتحاد", logo: FALLBACK_LOGO, score: null }
       },
       {
-        league: "الدوري الإنجليزي",
+        league: "دوري أبطال أوروبا",
+        leagueLogo: FALLBACK_LOGO,
+        status: "live",
+        time: "67'",
+        home: { name: "ريال مدريد", logo: FALLBACK_LOGO, score: 2 },
+        away: { name: "بايرن ميونخ", logo: FALLBACK_LOGO, score: 1 }
+      },
+      {
+        league: "الدوري الإنجليزي الممتاز",
+        leagueLogo: FALLBACK_LOGO,
         status: "finished",
         time: "انتهت",
         home: { name: "أرسنال", logo: FALLBACK_LOGO, score: 3 },
@@ -153,16 +208,17 @@
       }
     ];
 
-    let currentFilter = "all";
+    let currentStatus = "all";
+    let currentLeague = "all";
     let allMatches = [];
 
     function normalizeMatches(raw) {
-      // يدعم شكل API-SPORTS { response: [...] } أو مصفوفة مباشرة [...]
       const list = Array.isArray(raw) ? raw : Array.isArray(raw?.response) ? raw.response : [];
       return list.map((item) => {
         if (item.home && item.away) {
           return {
-            league: item.league || "بطولة",
+            league: item.league || "بطولة غير مصنفة",
+            leagueLogo: item.leagueLogo || FALLBACK_LOGO,
             status: item.status || "upcoming",
             time: item.time || "",
             home: {
@@ -187,9 +243,13 @@
             : "upcoming";
 
         return {
-          league: item.league?.name || "بطولة",
+          league: item.league?.name || "بطولة غير مصنفة",
+          leagueLogo: item.league?.logo || FALLBACK_LOGO,
           status,
-          time: status === "live" ? `${item.fixture?.status?.elapsed || ""}’` : (item.fixture?.date || "").slice(11, 16),
+          time:
+            status === "live"
+              ? `${item.fixture?.status?.elapsed || ""}’`
+              : (item.fixture?.date || "").slice(11, 16),
           home: {
             name: item.teams?.home?.name || "فريق 1",
             logo: item.teams?.home?.logo || FALLBACK_LOGO,
@@ -204,45 +264,81 @@
       });
     }
 
+    function populateLeagueSelect() {
+      const select = document.getElementById("leagueSelect");
+      const names = [...new Set(allMatches.map((m) => m.league))];
+      select.innerHTML = `<option value="all">كل البطولات</option>` +
+        names.map((n) => `<option value="${n.replace(/"/g, "&quot;")}">${n}</option>`).join("");
+      if (!names.includes(currentLeague)) currentLeague = "all";
+      select.value = currentLeague;
+    }
+
     function render() {
-      const container = document.getElementById("matches");
-      const filtered =
-        currentFilter === "all"
-          ? allMatches
-          : allMatches.filter((m) => m.status === currentFilter);
+      const container = document.getElementById("leagues");
+
+      const filtered = allMatches.filter((m) => {
+        const matchStatus = currentStatus === "all" || m.status === currentStatus;
+        const matchLeague = currentLeague === "all" || m.league === currentLeague;
+        return matchStatus && matchLeague;
+      });
 
       if (!filtered.length) {
-        container.innerHTML = `<div class="match">لا توجد مباريات في هذا القسم حالياً.</div>`;
+        container.innerHTML = `<div class="match">لا توجد مباريات مطابقة للفلتر الحالي.</div>`;
         return;
       }
 
-      container.innerHTML = filtered
-        .map((m) => {
-          const badgeClass = m.status === "live" ? "live" : m.status === "finished" ? "ft" : "ns";
-          const badgeText = m.status === "live" ? "مباشر" : m.status === "finished" ? "انتهت" : "قادمة";
-          const scoreText =
-            m.home.score !== null && m.away.score !== null
-              ? `${m.home.score} - ${m.away.score}`
-              : "VS";
+      const grouped = new Map();
+      for (const m of filtered) {
+        if (!grouped.has(m.league)) {
+          grouped.set(m.league, { name: m.league, logo: m.leagueLogo, matches: [] });
+        }
+        grouped.get(m.league).matches.push(m);
+      }
+
+      container.innerHTML = [...grouped.values()]
+        .map((group) => {
+          const rows = group.matches
+            .map((m) => {
+              const badgeClass = m.status === "live" ? "live" : m.status === "finished" ? "ft" : "ns";
+              const badgeText = m.status === "live" ? "مباشر" : m.status === "finished" ? "انتهت" : "قادمة";
+              const scoreText =
+                m.home.score !== null && m.away.score !== null
+                  ? `${m.home.score} - ${m.away.score}`
+                  : "VS";
+
+              return `
+                <article class="match">
+                  <div class="meta">
+                    <span>${m.time || "—"}</span>
+                    <span class="badge ${badgeClass}">${badgeText}</span>
+                  </div>
+                  <div class="teams">
+                    <div class="team">
+                      <img src="${m.home.logo}" alt="${m.home.name}" onerror="this.src='${FALLBACK_LOGO}'" />
+                      <span title="${m.home.name}">${m.home.name}</span>
+                    </div>
+                    <div class="score">${scoreText}</div>
+                    <div class="team away">
+                      <span title="${m.away.name}">${m.away.name}</span>
+                      <img src="${m.away.logo}" alt="${m.away.name}" onerror="this.src='${FALLBACK_LOGO}'" />
+                    </div>
+                  </div>
+                </article>
+              `;
+            })
+            .join("");
 
           return `
-            <article class="match">
-              <div class="meta">
-                <span>${m.league}</span>
-                <span>${m.time} <span class="badge ${badgeClass}">${badgeText}</span></span>
-              </div>
-              <div class="teams">
-                <div class="team">
-                  <img src="${m.home.logo}" alt="${m.home.name}" onerror="this.src='${FALLBACK_LOGO}'" />
-                  <span title="${m.home.name}">${m.home.name}</span>
-                </div>
-                <div class="score">${scoreText}</div>
-                <div class="team away">
-                  <span title="${m.away.name}">${m.away.name}</span>
-                  <img src="${m.away.logo}" alt="${m.away.name}" onerror="this.src='${FALLBACK_LOGO}'" />
-                </div>
-              </div>
-            </article>
+            <section class="league-box">
+              <button type="button" class="league-head" onclick="this.parentElement.classList.toggle('collapsed')">
+                <span class="league-title">
+                  <img class="league-logo" src="${group.logo}" alt="${group.name}" onerror="this.src='${FALLBACK_LOGO}'" />
+                  <span>${group.name}</span>
+                </span>
+                <span class="league-count">${group.matches.length} مباراة</span>
+              </button>
+              <div class="league-matches">${rows}</div>
+            </section>
           `;
         })
         .join("");
@@ -262,16 +358,22 @@
         allMatches = DEMO_MATCHES;
         notice.textContent = "تعذر قراءة matches.json حالياً — يتم عرض بيانات تجريبية كبديل.";
       }
+      populateLeagueSelect();
       render();
     }
 
-    document.querySelectorAll(".filters button").forEach((btn) => {
+    document.querySelectorAll(".controls button[data-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".filters button").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".controls button[data-filter]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        currentFilter = btn.dataset.filter;
+        currentStatus = btn.dataset.filter;
         render();
       });
+    });
+
+    document.getElementById("leagueSelect").addEventListener("change", (e) => {
+      currentLeague = e.target.value;
+      render();
     });
 
     loadMatches();
