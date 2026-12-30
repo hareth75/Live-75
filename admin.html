@@ -1,342 +1,444 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إدارة كورة 75 - الأدمن</title>
+  <title>إدارة لايف 75 | لوحة الأدمن</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b1113; --card: #121b1e; --border: #223237;
-      --accent: #10b981; --danger: #ef4444; --text: #f1f5f9; --muted: #94a3b8;
+      --l75-bg: #0b0f17;
+      --l75-card: #121826;
+      --l75-border: #1f293d;
+      --l75-text: #f3f4f6;
+      --l75-muted: #9ca3af;
+      --l75-accent: #10b981;
+      --l75-live: #f59e0b;
+      --l75-danger: #ef4444;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 16px; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    h1 { margin: 0; font-size: 20px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-    label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
-    input, select, textarea {
-      background: #0b1113; color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 10px; font-size: 13px; width: 100%;
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Cairo", system-ui, sans-serif;
+      background: var(--l75-bg);
+      color: var(--l75-text);
+      line-height: 1.6;
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    button {
-      background: #1a282d; color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 13px; cursor: pointer; font-weight: 700; font-size: 13px;
+
+    .l75-header {
+      background: rgba(11, 15, 23, 0.95);
+      border-bottom: 1px solid var(--l75-border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
     }
-    button.primary { background: var(--accent); color: #052e16; border-color: var(--accent); }
-    button.danger { background: rgba(239,68,68,.16); color: #fca5a5; border-color: rgba(239,68,68,.35); }
-    .match-item {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; margin-top: 8px; background: #0d1417;
+
+    .l75-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.2rem;
     }
-    .server-row {
-      display: grid; grid-template-columns: 1fr 120px 2fr auto; gap: 8px;
-      align-items: center; margin-top: 8px;
+
+    .l75-badge {
+      background: var(--l75-accent);
+      color: #052e16;
+      padding: 1px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
     }
-    @media (max-width: 700px) { .server-row { grid-template-columns: 1fr; } }
-    .status { font-size: 13px; color: #a7f3d0; min-height: 20px; }
-    a { color: #6ee7b7; text-decoration: none; font-size: 13px; }
+
+    .l75-wrap {
+      max-width: 1000px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .l75-card {
+      background: var(--l75-card);
+      border: 1px solid var(--l75-border);
+      border-radius: 14px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .l75-card h2, .l75-card h3 {
+      margin: 0;
+      color: var(--l75-accent);
+      font-size: 1.05rem;
+    }
+
+    .l75-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .l75-input, .l75-select, .l75-textarea {
+      width: 100%;
+      background: var(--l75-bg);
+      border: 1px solid var(--l75-border);
+      color: var(--l75-text);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .l75-textarea {
+      min-height: 150px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+
+    .l75-btn {
+      background: #192236;
+      color: var(--l75-text);
+      border: 1px solid var(--l75-border);
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .l75-btn-primary {
+      background: var(--l75-accent);
+      color: #052e16;
+      border-color: var(--l75-accent);
+    }
+
+    .l75-btn-danger {
+      color: var(--l75-danger);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .l75-item {
+      background: var(--l75-bg);
+      border: 1px solid var(--l75-border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .l75-item-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .l75-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .l75-lock-box {
+      max-width: 420px;
+      margin: 60px auto;
+    }
+
+    .l75-muted {
+      color: var(--l75-muted);
+      font-size: 0.86rem;
+      margin: 0;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>لوحة تحكم كورة 75</h1>
-      <a href="./index.html">← الرجوع للموقع الرئيسي</a>
-    </header>
+  <header class="l75-header">
+    <div class="l75-brand">
+      <span>لوحة لايف</span>
+      <span class="l75-badge">75</span>
+      <span class="l75-muted">Admin</span>
+    </div>
+    <div class="l75-row">
+      <a class="l75-btn" href="./index.html">العودة للموقع</a>
+      <button class="l75-btn l75-btn-danger" id="lockBtn" style="display:none;">قفل اللوحة</button>
+    </div>
+  </header>
 
-    <section class="card">
-      <strong>إعداد الحفظ المباشر لـ GitHub (اختياري)</strong>
-      <div class="grid" style="margin-top:10px">
-        <label>المالك / المستودع <input id="repo" value="hareth75/koora-75" /></label>
-        <label>الفرع <input id="branch" value="main" /></label>
-        <label>GitHub Token <input id="token" type="password" placeholder="ghp_..." /></label>
+  <!-- شاشة الدخول -->
+  <section class="l75-card l75-lock-box" id="loginCard">
+    <h2>دخول الأدمن</h2>
+    <p class="l75-muted">رمز الدخول الافتراضي للتجربة هو <strong>7575</strong> — غيّره في الكود (<code>ADMIN_PIN</code>) قبل النشر.</p>
+    <input class="l75-input" type="password" id="pinInput" placeholder="أدخل رمز الأدمن" dir="ltr" />
+    <button class="l75-btn l75-btn-primary" id="loginBtn">دخول</button>
+  </section>
+
+  <!-- لوحة الإدارة -->
+  <main class="l75-wrap" id="adminMain" style="display:none;">
+    <section class="l75-card">
+      <h3>+ إضافة مباراة أو قناة</h3>
+      <div class="l75-grid-2">
+        <select class="l75-select" id="typeInput">
+          <option value="matches">مباراة</option>
+          <option value="channels">قناة مباشرة</option>
+        </select>
+        <input class="l75-input" id="titleInput" placeholder="العنوان (مثال: الأهلي — مباراة اليوم)" />
+        <input class="l75-input" id="metaInput" placeholder="الوصف (مثال: دوري روشن • سيرفرات HD)" />
+        <input class="l75-input" id="logoInput" placeholder="رابط الشعار (اختياري)" dir="ltr" />
       </div>
-      <div class="row">
-        <button id="saveToken">حفظ التوكن محلياً</button>
-        <button id="reloadFiles">إعادة تحميل الملفات</button>
-        <button class="primary" id="publishBoth">رفع الاثنين إلى GitHub</button>
+      <div class="l75-grid-2">
+        <input class="l75-input" id="srv1Input" placeholder="رابط السيرفر 1 (m3u8 أو iframe)" dir="ltr" />
+        <input class="l75-input" id="srv2Input" placeholder="رابط السيرفر 2 الاحتياطي (اختياري)" dir="ltr" />
       </div>
-      <div class="status" id="status"></div>
+      <button class="l75-btn l75-btn-primary" id="addBtn">إضافة وحفظ</button>
     </section>
 
-    <section class="card" id="serversEditor" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <strong id="serversTitle">سيرفرات المباراة</strong>
-        <button id="addServerRow">+ إضافة سيرفر</button>
-      </div>
-      <div id="serversRows"></div>
-      <div class="row">
-        <button class="primary" id="saveServersBtn">حفظ السيرفرات للمباراة</button>
-        <button id="closeServersBtn">إغلاق</button>
-      </div>
+    <section class="l75-card">
+      <h3>العناصر الحالية (مباريات وقنوات)</h3>
+      <div id="itemsContainer" style="display:grid; gap:10px;"></div>
     </section>
 
-    <section class="card">
-      <strong>إضافة مباراة جديدة + سيرفر أول (اختياري)</strong>
-      <div class="grid" style="margin-top:10px">
-        <label>البطولة <input id="league" placeholder="دوري روشن السعودي" /></label>
-        <label>الفريق الأول <input id="homeName" placeholder="الأهلي" /></label>
-        <label>الفريق الثاني <input id="awayName" placeholder="الاتحاد" /></label>
-        <label>الحالة
-          <select id="statusSelect">
-            <option value="live">مباشر</option>
-            <option value="upcoming">قادمة</option>
-            <option value="finished">انتهت</option>
-          </select>
-        </label>
-        <label>الوقت / الدقيقة <input id="time" placeholder="67' أو 22:00" /></label>
-        <label>نتيجة الأول <input id="homeScore" type="number" placeholder="0" /></label>
-        <label>نتيجة الثاني <input id="awayScore" type="number" placeholder="0" /></label>
-        <label>نوع السيرفر 1
-          <select id="streamType">
-            <option value="iframe">iframe</option>
-            <option value="hls">hls (m3u8)</option>
-          </select>
-        </label>
-        <label style="grid-column: 1 / -1">رابط السيرفر 1 <input id="streamUrl" placeholder="https://..." /></label>
+    <section class="l75-card">
+      <h3>حسابات التواصل الاجتماعي</h3>
+      <div class="l75-grid-2">
+        <input class="l75-input" id="xInput" placeholder="رابط X" dir="ltr" />
+        <input class="l75-input" id="igInput" placeholder="رابط إنستقرام" dir="ltr" />
+        <input class="l75-input" id="snapInput" placeholder="رابط سناب شات" dir="ltr" />
+        <input class="l75-input" id="ttInput" placeholder="رابط تيك توك" dir="ltr" />
       </div>
-      <div class="row">
-        <button class="primary" id="addMatch">إضافة المباراة</button>
-      </div>
+      <button class="l75-btn l75-btn-primary" id="saveSocialsBtn">حفظ الحسابات</button>
     </section>
 
-    <section class="card">
-      <strong>المباريات الحالية</strong>
-      <div id="matchesList"></div>
-    </section>
-
-    <section class="card">
-      <strong>تصدير / نسخ يدوي</strong>
-      <div class="row">
-        <button id="copyMatches">نسخ matches.json</button>
-        <button id="copyStreams">نسخ streams.json</button>
-      </div>
-      <div class="grid" style="margin-top:10px">
-        <label>matches.json <textarea id="matchesOut" rows="7"></textarea></label>
-        <label>streams.json <textarea id="streamsOut" rows="7"></textarea></label>
+    <section class="l75-card">
+      <h3>نسخ واستيراد Firebase JSON</h3>
+      <textarea class="l75-textarea" id="jsonBox" dir="ltr"></textarea>
+      <div class="l75-row">
+        <button class="l75-btn" id="copyBtn">نسخ JSON</button>
+        <button class="l75-btn l75-btn-primary" id="importBtn">تطبيق JSON من الصندوق</button>
+        <button class="l75-btn l75-btn-danger" id="resetBtn">استعادة الافتراضي</button>
       </div>
     </section>
-  </div>
+  </main>
 
   <script>
-    const FALLBACK_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" rx="8" fill="#1e293b"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#94a3b8" font-size="14" font-family="sans-serif">FC</text></svg>`);
-    let matches = [];
-    let streams = { byId: {}, byTeams: {}, default: [] };
-    let activeMatchId = null;
+    const ADMIN_PIN = "7575";
+    const AUTH_KEY = "live75_admin_auth";
+    const STORAGE_KEY = "live75_data_v1";
 
-    const setStatus = (msg) => { document.getElementById("status").textContent = msg; };
-
-    function normalize(raw) {
-      const list = Array.isArray(raw) ? raw : Array.isArray(raw?.response) ? raw.response : [];
-      return list.map((item, idx) => {
-        if (item.home && item.away) {
-          return {
-            id: String(item.id ?? Date.now() + idx),
-            league: item.league || "بطولة",
-            leagueLogo: item.leagueLogo || FALLBACK_LOGO,
-            status: item.status || "upcoming",
-            time: item.time || "",
-            home: { name: item.home.name || "فريق 1", logo: item.home.logo || FALLBACK_LOGO, score: item.home.score ?? null },
-            away: { name: item.away.name || "فريق 2", logo: item.away.logo || FALLBACK_LOGO, score: item.away.score ?? null }
-          };
+    const defaultData = {
+      matches: [
+        {
+          id: "ahli_match",
+          type: "matches",
+          title: "الأهلي — مباراة اليوم",
+          meta: "تغطية مباشرة • سيرفرات متعددة",
+          enabled: true,
+          servers: [
+            { name: "سيرفر 1 (HD)", url: "" },
+            { name: "سيرفر 2 (احتياطي)", url: "" }
+          ]
         }
-        const sc = item.fixture?.status?.short || "NS";
-        const status = ["1H","2H","HT","ET","P","LIVE"].includes(sc) ? "live" : ["FT","AET","PEN"].includes(sc) ? "finished" : "upcoming";
-        return {
-          id: String(item.fixture?.id ?? Date.now() + idx),
-          league: item.league?.name || "بطولة",
-          leagueLogo: item.league?.logo || FALLBACK_LOGO,
-          status,
-          time: status === "live" ? `${item.fixture?.status?.elapsed || ""}’` : (item.fixture?.date || "").slice(11,16),
-          home: { name: item.teams?.home?.name || "فريق 1", logo: item.teams?.home?.logo || FALLBACK_LOGO, score: item.goals?.home ?? null },
-          away: { name: item.teams?.away?.name || "فريق 2", logo: item.teams?.away?.logo || FALLBACK_LOGO, score: item.goals?.away ?? null }
-        };
-      });
+      ],
+      channels: [
+        {
+          id: "rotana_khalijia",
+          type: "channels",
+          title: "روتانا خليجية",
+          meta: "قناة ترفيهية • منوعات وبرامج",
+          logo: "https://i.imgur.com/6HMluzv.png",
+          enabled: true,
+          servers: [
+            {
+              name: "البث المباشر (HLS)",
+              url: "https://rotana.hibridcdn.net/rotananet/khaleejiya_net-7Y83PP5adWixDF93/playlist.m3u8"
+            },
+            { name: "الموقع الرسمي", url: "https://rotana.net" }
+          ]
+        }
+      ],
+      socials: { x: "https://x.com", instagram: "", snapchat: "", tiktok: "" }
+    };
+
+    let data = loadData();
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return structuredClone(defaultData);
     }
 
-    function syncOutputs() {
-      document.getElementById("matchesOut").value = JSON.stringify(matches, null, 2);
-      document.getElementById("streamsOut").value = JSON.stringify(streams, null, 2);
-      const listEl = document.getElementById("matchesList");
-      listEl.innerHTML = matches.length ? matches.map((m) => {
-        const count = streams.byId?.[m.id]?.length || 0;
-        return `
-          <div class="match-item">
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      renderAll();
+    }
+
+    function checkAuth() {
+      const authed = sessionStorage.getItem(AUTH_KEY) === "1";
+      document.getElementById("loginCard").style.display = authed ? "none" : "grid";
+      document.getElementById("adminMain").style.display = authed ? "grid" : "none";
+      document.getElementById("lockBtn").style.display = authed ? "inline-flex" : "none";
+      if (authed) renderAll();
+    }
+
+    document.getElementById("loginBtn").onclick = () => {
+      if (document.getElementById("pinInput").value.trim() === ADMIN_PIN) {
+        sessionStorage.setItem(AUTH_KEY, "1");
+        checkAuth();
+      } else {
+        alert("رمز الدخول غير صحيح.");
+      }
+    };
+
+    document.getElementById("lockBtn").onclick = () => {
+      sessionStorage.removeItem(AUTH_KEY);
+      checkAuth();
+    };
+
+    function renderAll() {
+      const container = document.getElementById("itemsContainer");
+      container.innerHTML = "";
+
+      const entries = [
+        ...(data.matches || []).map((x, idx) => ({ col: "matches", idx, item: x })),
+        ...(data.channels || []).map((x, idx) => ({ col: "channels", idx, item: x }))
+      ];
+
+      entries.forEach(({ col, idx, item }) => {
+        const box = document.createElement("div");
+        box.className = "l75-item";
+
+        const s1 = (item.servers && item.servers[0] && item.servers[0].url) || "";
+        const s2 = (item.servers && item.servers[1] && item.servers[1].url) || "";
+
+        box.innerHTML = `
+          <div class="l75-item-head">
             <div>
-              <strong>${m.home.name} × ${m.away.name}</strong>
-              <div style="font-size:12px;color:#94a3b8">${m.league} | ID: ${m.id} | السيرفرات: ${count}</div>
+              <strong>${item.title}</strong>
+              <span class="l75-muted"> (${col === "channels" ? "قناة" : "مباراة"})</span>
             </div>
-            <div style="display:flex;gap:6px">
-              <button onclick="openServersEditor('${m.id}')">إدارة السيرفرات (${count})</button>
-              <button class="danger" onclick="deleteMatch('${m.id}')">حذف المباراة</button>
+            <div class="l75-row">
+              <button class="l75-btn" data-toggle="${col}:${idx}" style="color:${item.enabled ? "var(--l75-accent)" : "var(--l75-live)"}">
+                ${item.enabled ? "مفعّل ✓" : "مخفي ✕"}
+              </button>
+              <button class="l75-btn l75-btn-danger" data-del="${col}:${idx}">حذف</button>
             </div>
           </div>
+          <div class="l75-grid-2">
+            <input class="l75-input" data-s1="${col}:${idx}" value="${s1}" placeholder="رابط السيرفر 1" dir="ltr" />
+            <input class="l75-input" data-s2="${col}:${idx}" value="${s2}" placeholder="رابط السيرفر 2" dir="ltr" />
+          </div>
+          <button class="l75-btn l75-btn-primary" data-save="${col}:${idx}">حفظ السيرفرات</button>
         `;
-      }).join("") : `<div style="color:#94a3b8;margin-top:8px">لا توجد مباريات.</div>`;
-    }
-
-    function createServerRow(server = {}) {
-      const div = document.createElement("div");
-      div.className = "server-row";
-      div.innerHTML = `
-        <input class="s-label" placeholder="اسم السيرفر (مثال: سيرفر 1)" value="${(server.label || "").replace(/"/g, "&quot;")}" />
-        <select class="s-type">
-          <option value="iframe" ${server.type !== "hls" ? "selected" : ""}>iframe</option>
-          <option value="hls" ${server.type === "hls" ? "selected" : ""}>hls (m3u8)</option>
-        </select>
-        <input class="s-url" placeholder="https://..." value="${(server.url || "").replace(/"/g, "&quot;")}" />
-        <button type="button" class="danger" onclick="this.parentElement.remove()">حذف</button>
-      `;
-      return div;
-    }
-
-    window.openServersEditor = (id) => {
-      activeMatchId = String(id);
-      const match = matches.find((m) => m.id === activeMatchId);
-      const list = streams.byId?.[activeMatchId] || [];
-      document.getElementById("serversTitle").textContent = `سيرفرات: ${match ? `${match.home.name} × ${match.away.name}` : activeMatchId}`;
-      const rows = document.getElementById("serversRows");
-      rows.innerHTML = "";
-      if (list.length) {
-        list.forEach((s) => rows.appendChild(createServerRow(s)));
-      } else {
-        rows.appendChild(createServerRow({ label: "سيرفر 1", type: "iframe", url: "" }));
-      }
-      document.getElementById("serversEditor").style.display = "block";
-      document.getElementById("serversEditor").scrollIntoView({ behavior: "smooth" });
-    };
-
-    document.getElementById("addServerRow").addEventListener("click", () => {
-      const count = document.querySelectorAll("#serversRows .server-row").length + 1;
-      document.getElementById("serversRows").appendChild(createServerRow({ label: `سيرفر ${count}`, type: "iframe", url: "" }));
-    });
-
-    document.getElementById("saveServersBtn").addEventListener("click", () => {
-      if (!activeMatchId) return;
-      const items = [];
-      document.querySelectorAll("#serversRows .server-row").forEach((row, idx) => {
-        const url = row.querySelector(".s-url").value.trim();
-        if (!url) return;
-        const label = row.querySelector(".s-label").value.trim() || `سيرفر ${idx + 1}`;
-        const type = row.querySelector(".s-type").value;
-        items.push({ label, type, url });
-      });
-      if (items.length) streams.byId[activeMatchId] = items;
-      else delete streams.byId[activeMatchId];
-      syncOutputs();
-      setStatus(`تم حفظ ${items.length} سيرفر للمباراة.`);
-    });
-
-    document.getElementById("closeServersBtn").addEventListener("click", () => {
-      document.getElementById("serversEditor").style.display = "none";
-      activeMatchId = null;
-    });
-
-    window.deleteMatch = (id) => {
-      matches = matches.filter((m) => m.id !== String(id));
-      delete streams.byId[String(id)];
-      syncOutputs();
-      setStatus("تم حذف المباراة.");
-    };
-
-    document.getElementById("addMatch").addEventListener("click", () => {
-      const home = document.getElementById("homeName").value.trim();
-      const away = document.getElementById("awayName").value.trim();
-      if (!home || !away) return alert("اكتب اسم الفريقين.");
-      const id = String(Date.now());
-      const hScore = document.getElementById("homeScore").value;
-      const aScore = document.getElementById("awayScore").value;
-
-      matches.unshift({
-        id,
-        league: document.getElementById("league").value.trim() || "بطولة مضافة",
-        leagueLogo: FALLBACK_LOGO,
-        status: document.getElementById("statusSelect").value,
-        time: document.getElementById("time").value.trim() || "مباشر",
-        home: { name: home, logo: FALLBACK_LOGO, score: hScore === "" ? null : Number(hScore) },
-        away: { name: away, logo: FALLBACK_LOGO, score: aScore === "" ? null : Number(aScore) }
+        container.appendChild(box);
       });
 
-      const url = document.getElementById("streamUrl").value.trim();
-      if (url) {
-        streams.byId[id] = [{ label: "سيرفر 1", type: document.getElementById("streamType").value, url }];
-      }
-      syncOutputs();
-      setStatus("تمت إضافة المباراة.");
-    });
-
-    async function loadFiles() {
-      setStatus("جاري تحميل الملفات...");
-      try {
-        const [mRes, sRes] = await Promise.all([
-          fetch(`./matches.json?t=${Date.now()}`, { cache: "no-store" }),
-          fetch(`./streams.json?t=${Date.now()}`, { cache: "no-store" })
-        ]);
-        if (mRes.ok) matches = normalize(await mRes.json());
-        if (sRes.ok) streams = await sRes.json();
-        streams.byId = streams.byId || {};
-        streams.byTeams = streams.byTeams || {};
-        streams.default = streams.default || [];
-        syncOutputs();
-        setStatus(`تم التحميل (${matches.length} مباراة).`);
-      } catch (e) {
-        syncOutputs();
-        setStatus("تعذر التحميل التلقائي.");
-      }
+      const s = data.socials || {};
+      document.getElementById("xInput").value = s.x || "";
+      document.getElementById("igInput").value = s.instagram || "";
+      document.getElementById("snapInput").value = s.snapchat || "";
+      document.getElementById("ttInput").value = s.tiktok || "";
+      document.getElementById("jsonBox").value = JSON.stringify(data, null, 2);
     }
 
-    async function upsertFile(repo, branch, token, path, content) {
-      const api = `https://api.github.com/repos/${repo}/contents/${path}`;
-      const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
-      let sha;
-      const getRes = await fetch(`${api}?ref=${encodeURIComponent(branch)}`, { headers });
-      if (getRes.ok) sha = (await getRes.json()).sha;
+    document.getElementById("itemsContainer").onclick = (e) => {
+      const t = e.target.dataset.toggle;
+      const d = e.target.dataset.del;
+      const sv = e.target.dataset.save;
 
-      const body = {
-        message: `Update ${path} from admin`,
-        branch,
-        content: btoa(unescape(encodeURIComponent(JSON.stringify(content, null, 2)))),
-        ...(sha ? { sha } : {})
+      if (t) {
+        const [col, idx] = t.split(":");
+        data[col][Number(idx)].enabled = !data[col][Number(idx)].enabled;
+        saveData();
+      } else if (d) {
+        const [col, idx] = d.split(":");
+        data[col].splice(Number(idx), 1);
+        saveData();
+      } else if (sv) {
+        const [col, idx] = sv.split(":");
+        const u1 = document.querySelector(`[data-s1="${sv}"]`).value.trim();
+        const u2 = document.querySelector(`[data-s2="${sv}"]`).value.trim();
+        data[col][Number(idx)].servers = [
+          { name: "سيرفر 1 (HD)", url: u1 },
+          { name: "سيرفر 2 (احتياطي)", url: u2 }
+        ];
+        saveData();
+        alert("تم حفظ السيرفرات.");
+      }
+    };
+
+    document.getElementById("addBtn").onclick = () => {
+      const type = document.getElementById("typeInput").value;
+      const title = document.getElementById("titleInput").value.trim();
+      if (!title) return alert("اكتب العنوان أولاً.");
+
+      const item = {
+        id: "l75_" + Date.now(),
+        type,
+        title,
+        meta: document.getElementById("metaInput").value.trim() || "بث مباشر",
+        logo: document.getElementById("logoInput").value.trim() || undefined,
+        enabled: true,
+        servers: [
+          { name: "سيرفر 1 (HD)", url: document.getElementById("srv1Input").value.trim() },
+          { name: "سيرفر 2 (احتياطي)", url: document.getElementById("srv2Input").value.trim() }
+        ]
       };
-      const putRes = await fetch(api, {
-        method: "PUT",
-        headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify(body)
+
+      data[type].push(item);
+      ["titleInput", "metaInput", "logoInput", "srv1Input", "srv2Input"].forEach((id) => {
+        document.getElementById(id).value = "";
       });
-      if (!putRes.ok) throw new Error(`${path}: HTTP ${putRes.status}`);
-    }
+      saveData();
+    };
 
-    document.getElementById("saveToken").addEventListener("click", () => {
-      localStorage.setItem("koora75_gh_token", document.getElementById("token").value.trim());
-      setStatus("تم حفظ التوكن في هذا المتصفح فقط.");
-    });
+    document.getElementById("saveSocialsBtn").onclick = () => {
+      data.socials = {
+        x: document.getElementById("xInput").value.trim(),
+        instagram: document.getElementById("igInput").value.trim(),
+        snapchat: document.getElementById("snapInput").value.trim(),
+        tiktok: document.getElementById("ttInput").value.trim()
+      };
+      saveData();
+      alert("تم حفظ روابط الحسابات.");
+    };
 
-    document.getElementById("publishBoth").addEventListener("click", async () => {
-      const repo = document.getElementById("repo").value.trim();
-      const branch = document.getElementById("branch").value.trim() || "main";
-      const token = document.getElementById("token").value.trim() || localStorage.getItem("koora75_gh_token") || "";
-      if (!token) return alert("حط GitHub Token أولاً أو استخدم النسخ اليدوي.");
+    document.getElementById("copyBtn").onclick = async () => {
+      await navigator.clipboard.writeText(document.getElementById("jsonBox").value);
+      alert("تم نسخ JSON.");
+    };
+
+    document.getElementById("importBtn").onclick = () => {
       try {
-        setStatus("جاري الرفع إلى GitHub...");
-        await upsertFile(repo, branch, token, "matches.json", matches);
-        await upsertFile(repo, branch, token, "streams.json", streams);
-        setStatus("تم رفع matches.json و streams.json بنجاح!");
-      } catch (e) {
-        setStatus("فشل الرفع: " + e.message);
+        data = JSON.parse(document.getElementById("jsonBox").value);
+        saveData();
+        alert("تم تطبيق JSON بنجاح.");
+      } catch (err) {
+        alert("صيغة JSON غير صحيحة.");
       }
-    });
+    };
 
-    document.getElementById("copyMatches").addEventListener("click", () => navigator.clipboard?.writeText(document.getElementById("matchesOut").value));
-    document.getElementById("copyStreams").addEventListener("click", () => navigator.clipboard?.writeText(document.getElementById("streamsOut").value));
-    document.getElementById("reloadFiles").addEventListener("click", loadFiles);
+    document.getElementById("resetBtn").onclick = () => {
+      if (confirm("إعادة ضبط البيانات الافتراضية؟")) {
+        data = structuredClone(defaultData);
+        saveData();
+      }
+    };
 
-    document.getElementById("token").value = localStorage.getItem("koora75_gh_token") || "";
-    loadFiles();
+    checkAuth();
   </script>
 </body>
 </html>
