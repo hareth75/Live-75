@@ -3,442 +3,181 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إدارة لايف 75 | لوحة الأدمن</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <title>إدارة لايف 75 | Firebase Admin</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --l75-bg: #0b0f17;
-      --l75-card: #121826;
-      --l75-border: #1f293d;
-      --l75-text: #f3f4f6;
-      --l75-muted: #9ca3af;
-      --l75-accent: #10b981;
-      --l75-live: #f59e0b;
-      --l75-danger: #ef4444;
-    }
-
+    :root { --bg:#0b0f17; --card:#121826; --border:#1f293d; --text:#f3f4f6; --muted:#9ca3af; --accent:#10b981; --danger:#ef4444; }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Cairo", system-ui, sans-serif;
-      background: var(--l75-bg);
-      color: var(--l75-text);
-      line-height: 1.6;
-    }
-
-    .l75-header {
-      background: rgba(11, 15, 23, 0.95);
-      border-bottom: 1px solid var(--l75-border);
-      padding: 14px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .l75-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.2rem;
-    }
-
-    .l75-badge {
-      background: var(--l75-accent);
-      color: #052e16;
-      padding: 1px 10px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-    }
-
-    .l75-wrap {
-      max-width: 1000px;
-      margin: 24px auto;
-      padding: 0 16px;
-      display: grid;
-      gap: 18px;
-    }
-
-    .l75-card {
-      background: var(--l75-card);
-      border: 1px solid var(--l75-border);
-      border-radius: 14px;
-      padding: 18px;
-      display: grid;
-      gap: 12px;
-    }
-
-    .l75-card h2, .l75-card h3 {
-      margin: 0;
-      color: var(--l75-accent);
-      font-size: 1.05rem;
-    }
-
-    .l75-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-    }
-
-    .l75-input, .l75-select, .l75-textarea {
-      width: 100%;
-      background: var(--l75-bg);
-      border: 1px solid var(--l75-border);
-      color: var(--l75-text);
-      padding: 9px 12px;
-      border-radius: 9px;
-      font-family: inherit;
-      font-size: 0.9rem;
-    }
-
-    .l75-textarea {
-      min-height: 150px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.82rem;
-    }
-
-    .l75-btn {
-      background: #192236;
-      color: var(--l75-text);
-      border: 1px solid var(--l75-border);
-      padding: 8px 14px;
-      border-radius: 9px;
-      cursor: pointer;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.88rem;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .l75-btn-primary {
-      background: var(--l75-accent);
-      color: #052e16;
-      border-color: var(--l75-accent);
-    }
-
-    .l75-btn-danger {
-      color: var(--l75-danger);
-      border-color: rgba(239, 68, 68, 0.35);
-    }
-
-    .l75-item {
-      background: var(--l75-bg);
-      border: 1px solid var(--l75-border);
-      border-radius: 12px;
-      padding: 14px;
-      display: grid;
-      gap: 10px;
-    }
-
-    .l75-item-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .l75-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .l75-lock-box {
-      max-width: 420px;
-      margin: 60px auto;
-    }
-
-    .l75-muted {
-      color: var(--l75-muted);
-      font-size: 0.86rem;
-      margin: 0;
-    }
+    body { margin: 0; font-family: "Cairo", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 920px; margin: 28px auto; padding: 0 16px; display: grid; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .input, .select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 9px; font-family: inherit; }
+    .btn { background: #192236; color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 9px; cursor: pointer; font-family: inherit; font-weight: 700; }
+    .btn-primary { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .btn-danger { color: var(--danger); border-color: rgba(239,68,68,.35); }
+    .item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
   </style>
 </head>
 <body>
-  <header class="l75-header">
-    <div class="l75-brand">
-      <span>لوحة لايف</span>
-      <span class="l75-badge">75</span>
-      <span class="l75-muted">Admin</span>
+  <div class="wrap">
+    <div class="row">
+      <h2 style="margin:0;">لوحة إدارة لايف 75</h2>
+      <div class="row">
+        <a class="btn" href="./index.html" style="text-decoration:none;">الموقع العام</a>
+        <button class="btn btn-danger" id="logoutBtn" style="display:none;">خروج</button>
+      </div>
     </div>
-    <div class="l75-row">
-      <a class="l75-btn" href="./index.html">العودة للموقع</a>
-      <button class="l75-btn l75-btn-danger" id="lockBtn" style="display:none;">قفل اللوحة</button>
-    </div>
-  </header>
 
-  <!-- شاشة الدخول -->
-  <section class="l75-card l75-lock-box" id="loginCard">
-    <h2>دخول الأدمن</h2>
-    <p class="l75-muted">رمز الدخول الافتراضي للتجربة هو <strong>7575</strong> — غيّره في الكود (<code>ADMIN_PIN</code>) قبل النشر.</p>
-    <input class="l75-input" type="password" id="pinInput" placeholder="أدخل رمز الأدمن" dir="ltr" />
-    <button class="l75-btn l75-btn-primary" id="loginBtn">دخول</button>
-  </section>
-
-  <!-- لوحة الإدارة -->
-  <main class="l75-wrap" id="adminMain" style="display:none;">
-    <section class="l75-card">
-      <h3>+ إضافة مباراة أو قناة</h3>
-      <div class="l75-grid-2">
-        <select class="l75-select" id="typeInput">
-          <option value="matches">مباراة</option>
-          <option value="channels">قناة مباشرة</option>
-        </select>
-        <input class="l75-input" id="titleInput" placeholder="العنوان (مثال: الأهلي — مباراة اليوم)" />
-        <input class="l75-input" id="metaInput" placeholder="الوصف (مثال: دوري روشن • سيرفرات HD)" />
-        <input class="l75-input" id="logoInput" placeholder="رابط الشعار (اختياري)" dir="ltr" />
-      </div>
-      <div class="l75-grid-2">
-        <input class="l75-input" id="srv1Input" placeholder="رابط السيرفر 1 (m3u8 أو iframe)" dir="ltr" />
-        <input class="l75-input" id="srv2Input" placeholder="رابط السيرفر 2 الاحتياطي (اختياري)" dir="ltr" />
-      </div>
-      <button class="l75-btn l75-btn-primary" id="addBtn">إضافة وحفظ</button>
+    <section class="card" id="loginBox" style="max-width:420px;margin:20px auto;width:100%;">
+      <h3 style="margin:0;color:var(--accent);">تسجيل دخول الأدمن</h3>
+      <input class="input" id="emailInput" type="email" value="bbaabb501@gmail.com" dir="ltr" />
+      <input class="input" id="passInput" type="password" placeholder="كلمة المرور" dir="ltr" />
+      <button class="btn btn-primary" id="loginBtn">دخول</button>
+      <div id="authMsg" style="color:var(--muted);font-size:0.85rem;"></div>
     </section>
 
-    <section class="l75-card">
-      <h3>العناصر الحالية (مباريات وقنوات)</h3>
-      <div id="itemsContainer" style="display:grid; gap:10px;"></div>
-    </section>
+    <main id="panelBox" style="display:none;display:grid;gap:16px;">
+      <section class="card">
+        <h3 style="margin:0;color:var(--accent);">+ إضافة مباراة أو قناة</h3>
+        <div class="grid2">
+          <select class="select" id="typeInput">
+            <option value="matches">مباراة</option>
+            <option value="channels">قناة مباشرة</option>
+          </select>
+          <input class="input" id="titleInput" placeholder="العنوان" />
+          <input class="input" id="metaInput" placeholder="الوصف" />
+          <input class="input" id="urlInput" placeholder="رابط البث (m3u8 أو iframe)" dir="ltr" />
+        </div>
+        <button class="btn btn-primary" id="addBtn">إضافة وحفظ في Firebase</button>
+      </section>
 
-    <section class="l75-card">
-      <h3>حسابات التواصل الاجتماعي</h3>
-      <div class="l75-grid-2">
-        <input class="l75-input" id="xInput" placeholder="رابط X" dir="ltr" />
-        <input class="l75-input" id="igInput" placeholder="رابط إنستقرام" dir="ltr" />
-        <input class="l75-input" id="snapInput" placeholder="رابط سناب شات" dir="ltr" />
-        <input class="l75-input" id="ttInput" placeholder="رابط تيك توك" dir="ltr" />
-      </div>
-      <button class="l75-btn l75-btn-primary" id="saveSocialsBtn">حفظ الحسابات</button>
-    </section>
+      <section class="card">
+        <h3 style="margin:0;color:var(--accent);">العناصر الحالية</h3>
+        <div id="itemsList" style="display:grid;gap:8px;"></div>
+      </section>
 
-    <section class="l75-card">
-      <h3>نسخ واستيراد Firebase JSON</h3>
-      <textarea class="l75-textarea" id="jsonBox" dir="ltr"></textarea>
-      <div class="l75-row">
-        <button class="l75-btn" id="copyBtn">نسخ JSON</button>
-        <button class="l75-btn l75-btn-primary" id="importBtn">تطبيق JSON من الصندوق</button>
-        <button class="l75-btn l75-btn-danger" id="resetBtn">استعادة الافتراضي</button>
-      </div>
-    </section>
-  </main>
+      <section class="card">
+        <h3 style="margin:0;color:var(--accent);">حسابات التواصل</h3>
+        <div class="grid2">
+          <input class="input" id="xInput" placeholder="رابط X" dir="ltr" />
+          <input class="input" id="igInput" placeholder="رابط إنستقرام" dir="ltr" />
+          <input class="input" id="snapInput" placeholder="رابط سناب شات" dir="ltr" />
+          <input class="input" id="ttInput" placeholder="رابط تيك توك" dir="ltr" />
+        </div>
+        <button class="btn btn-primary" id="saveSocialsBtn">حفظ الحسابات</button>
+      </section>
+    </main>
+  </div>
 
-  <script>
-    const ADMIN_PIN = "7575";
-    const AUTH_KEY = "live75_admin_auth";
-    const STORAGE_KEY = "live75_data_v1";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    const defaultData = {
-      matches: [
-        {
-          id: "ahli_match",
-          type: "matches",
-          title: "الأهلي — مباراة اليوم",
-          meta: "تغطية مباشرة • سيرفرات متعددة",
-          enabled: true,
-          servers: [
-            { name: "سيرفر 1 (HD)", url: "" },
-            { name: "سيرفر 2 (احتياطي)", url: "" }
-          ]
-        }
-      ],
-      channels: [
-        {
-          id: "rotana_khalijia",
-          type: "channels",
-          title: "روتانا خليجية",
-          meta: "قناة ترفيهية • منوعات وبرامج",
-          logo: "https://i.imgur.com/6HMluzv.png",
-          enabled: true,
-          servers: [
-            {
-              name: "البث المباشر (HLS)",
-              url: "https://rotana.hibridcdn.net/rotananet/khaleejiya_net-7Y83PP5adWixDF93/playlist.m3u8"
-            },
-            { name: "الموقع الرسمي", url: "https://rotana.net" }
-          ]
-        }
-      ],
-      socials: { x: "https://x.com", instagram: "", snapchat: "", tiktok: "" }
+    const ADMIN_UID = "21KBU84Tb4fbpDCmaCNFeZ5JbKq1";
+    const firebaseConfig = {
+      apiKey: "ضع_API_KEY_الكامل",
+      authDomain: "alhareth-live.firebaseapp.com",
+      databaseURL: "ضع_DATABASE_URL_هنا",
+      projectId: "alhareth-live",
+      storageBucket: "alhareth-live.firebasestorage.app",
+      messagingSenderId: "627794256593",
+      appId: "ضع_APP_ID_الكامل"
     };
 
-    let data = loadData();
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
 
-    function loadData() {
+    let state = { matches: [], channels: [], socials: {} };
+    const loginBox = document.getElementById("loginBox");
+    const panelBox = document.getElementById("panelBox");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const authMsg = document.getElementById("authMsg");
+
+    document.getElementById("loginBtn").onclick = async () => {
+      authMsg.textContent = "جاري التحقق...";
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return structuredClone(defaultData);
-    }
-
-    function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      renderAll();
-    }
-
-    function checkAuth() {
-      const authed = sessionStorage.getItem(AUTH_KEY) === "1";
-      document.getElementById("loginCard").style.display = authed ? "none" : "grid";
-      document.getElementById("adminMain").style.display = authed ? "grid" : "none";
-      document.getElementById("lockBtn").style.display = authed ? "inline-flex" : "none";
-      if (authed) renderAll();
-    }
-
-    document.getElementById("loginBtn").onclick = () => {
-      if (document.getElementById("pinInput").value.trim() === ADMIN_PIN) {
-        sessionStorage.setItem(AUTH_KEY, "1");
-        checkAuth();
-      } else {
-        alert("رمز الدخول غير صحيح.");
+        await signInWithEmailAndPassword(auth, document.getElementById("emailInput").value.trim(), document.getElementById("passInput").value);
+      } catch (e) {
+        authMsg.textContent = "فشل الدخول: " + e.message;
       }
     };
+    logoutBtn.onclick = () => signOut(auth);
 
-    document.getElementById("lockBtn").onclick = () => {
-      sessionStorage.removeItem(AUTH_KEY);
-      checkAuth();
-    };
+    onAuthStateChanged(auth, (user) => {
+      const ok = user && user.uid === ADMIN_UID;
+      loginBox.style.display = ok ? "none" : "grid";
+      panelBox.style.display = ok ? "grid" : "none";
+      logoutBtn.style.display = ok ? "inline-flex" : "none";
+      if (user && !ok) { authMsg.textContent = "هذا الحساب غير مخوّل للإدارة."; signOut(auth); }
+    });
 
-    function renderAll() {
-      const container = document.getElementById("itemsContainer");
-      container.innerHTML = "";
+    function toArray(val) { return !val ? [] : (Array.isArray(val) ? val : Object.values(val)).filter(Boolean); }
 
-      const entries = [
-        ...(data.matches || []).map((x, idx) => ({ col: "matches", idx, item: x })),
-        ...(data.channels || []).map((x, idx) => ({ col: "channels", idx, item: x }))
-      ];
+    onValue(ref(db, "/"), (snap) => {
+      const v = snap.val() || {};
+      state = { matches: toArray(v.matches), channels: toArray(v.channels), socials: v.socials || {} };
+      render();
+    });
 
-      entries.forEach(({ col, idx, item }) => {
-        const box = document.createElement("div");
-        box.className = "l75-item";
-
-        const s1 = (item.servers && item.servers[0] && item.servers[0].url) || "";
-        const s2 = (item.servers && item.servers[1] && item.servers[1].url) || "";
-
-        box.innerHTML = `
-          <div class="l75-item-head">
-            <div>
-              <strong>${item.title}</strong>
-              <span class="l75-muted"> (${col === "channels" ? "قناة" : "مباراة"})</span>
-            </div>
-            <div class="l75-row">
-              <button class="l75-btn" data-toggle="${col}:${idx}" style="color:${item.enabled ? "var(--l75-accent)" : "var(--l75-live)"}">
-                ${item.enabled ? "مفعّل ✓" : "مخفي ✕"}
-              </button>
-              <button class="l75-btn l75-btn-danger" data-del="${col}:${idx}">حذف</button>
+    function render() {
+      const list = document.getElementById("itemsList");
+      list.innerHTML = "";
+      [...state.matches.map((x, i) => ({ col: "matches", i, x })), ...state.channels.map((x, i) => ({ col: "channels", i, x }))].forEach(({ col, i, x }) => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div class="row">
+            <strong>${x.title} (${col === "channels" ? "قناة" : "مباراة"})</strong>
+            <div class="row">
+              <button class="btn" data-t="${col}:${i}">${x.enabled === false ? "مخفي" : "مفعّل"}</button>
+              <button class="btn btn-danger" data-d="${col}:${i}">حذف</button>
             </div>
           </div>
-          <div class="l75-grid-2">
-            <input class="l75-input" data-s1="${col}:${idx}" value="${s1}" placeholder="رابط السيرفر 1" dir="ltr" />
-            <input class="l75-input" data-s2="${col}:${idx}" value="${s2}" placeholder="رابط السيرفر 2" dir="ltr" />
-          </div>
-          <button class="l75-btn l75-btn-primary" data-save="${col}:${idx}">حفظ السيرفرات</button>
+          <input class="input" dir="ltr" data-u="${col}:${i}" value="${(x.servers && x.servers[0] && x.servers[0].url) || ""}" />
+          <button class="btn btn-primary" data-s="${col}:${i}">حفظ الرابط</button>
         `;
-        container.appendChild(box);
+        list.appendChild(div);
       });
-
-      const s = data.socials || {};
-      document.getElementById("xInput").value = s.x || "";
-      document.getElementById("igInput").value = s.instagram || "";
-      document.getElementById("snapInput").value = s.snapchat || "";
-      document.getElementById("ttInput").value = s.tiktok || "";
-      document.getElementById("jsonBox").value = JSON.stringify(data, null, 2);
+      document.getElementById("xInput").value = state.socials.x || "";
+      document.getElementById("igInput").value = state.socials.instagram || "";
+      document.getElementById("snapInput").value = state.socials.snapchat || "";
+      document.getElementById("ttInput").value = state.socials.tiktok || "";
     }
 
-    document.getElementById("itemsContainer").onclick = (e) => {
-      const t = e.target.dataset.toggle;
-      const d = e.target.dataset.del;
-      const sv = e.target.dataset.save;
-
-      if (t) {
-        const [col, idx] = t.split(":");
-        data[col][Number(idx)].enabled = !data[col][Number(idx)].enabled;
-        saveData();
-      } else if (d) {
-        const [col, idx] = d.split(":");
-        data[col].splice(Number(idx), 1);
-        saveData();
-      } else if (sv) {
-        const [col, idx] = sv.split(":");
-        const u1 = document.querySelector(`[data-s1="${sv}"]`).value.trim();
-        const u2 = document.querySelector(`[data-s2="${sv}"]`).value.trim();
-        data[col][Number(idx)].servers = [
-          { name: "سيرفر 1 (HD)", url: u1 },
-          { name: "سيرفر 2 (احتياطي)", url: u2 }
-        ];
-        saveData();
-        alert("تم حفظ السيرفرات.");
-      }
+    document.getElementById("itemsList").onclick = async (e) => {
+      const t = e.target.dataset.t, d = e.target.dataset.d, s = e.target.dataset.s;
+      if (t) { const [c, i] = t.split(":"); state[c][i].enabled = state[c][i].enabled === false ? true : false; await set(ref(db, c), state[c]); }
+      if (d) { const [c, i] = d.split(":"); state[c].splice(Number(i), 1); await set(ref(db, c), state[c]); }
+      if (s) { const [c, i] = s.split(":"); const u = document.querySelector(`[data-u="${s}"]`).value.trim(); state[c][i].servers = [{ name: "سيرفر 1", url: u }]; await set(ref(db, c), state[c]); alert("تم الحفظ."); }
     };
 
-    document.getElementById("addBtn").onclick = () => {
+    document.getElementById("addBtn").onclick = async () => {
       const type = document.getElementById("typeInput").value;
       const title = document.getElementById("titleInput").value.trim();
-      if (!title) return alert("اكتب العنوان أولاً.");
-
-      const item = {
-        id: "l75_" + Date.now(),
-        type,
-        title,
+      if (!title) return alert("اكتب العنوان.");
+      state[type].push({
+        id: "l75_" + Date.now(), type, title,
         meta: document.getElementById("metaInput").value.trim() || "بث مباشر",
-        logo: document.getElementById("logoInput").value.trim() || undefined,
         enabled: true,
-        servers: [
-          { name: "سيرفر 1 (HD)", url: document.getElementById("srv1Input").value.trim() },
-          { name: "سيرفر 2 (احتياطي)", url: document.getElementById("srv2Input").value.trim() }
-        ]
-      };
-
-      data[type].push(item);
-      ["titleInput", "metaInput", "logoInput", "srv1Input", "srv2Input"].forEach((id) => {
-        document.getElementById(id).value = "";
+        servers: [{ name: "سيرفر 1", url: document.getElementById("urlInput").value.trim() }]
       });
-      saveData();
+      await set(ref(db, type), state[type]);
+      ["titleInput", "metaInput", "urlInput"].forEach((id) => (document.getElementById(id).value = ""));
     };
 
-    document.getElementById("saveSocialsBtn").onclick = () => {
-      data.socials = {
+    document.getElementById("saveSocialsBtn").onclick = async () => {
+      await set(ref(db, "socials"), {
         x: document.getElementById("xInput").value.trim(),
         instagram: document.getElementById("igInput").value.trim(),
         snapchat: document.getElementById("snapInput").value.trim(),
         tiktok: document.getElementById("ttInput").value.trim()
-      };
-      saveData();
-      alert("تم حفظ روابط الحسابات.");
+      });
+      alert("تم حفظ الحسابات.");
     };
-
-    document.getElementById("copyBtn").onclick = async () => {
-      await navigator.clipboard.writeText(document.getElementById("jsonBox").value);
-      alert("تم نسخ JSON.");
-    };
-
-    document.getElementById("importBtn").onclick = () => {
-      try {
-        data = JSON.parse(document.getElementById("jsonBox").value);
-        saveData();
-        alert("تم تطبيق JSON بنجاح.");
-      } catch (err) {
-        alert("صيغة JSON غير صحيحة.");
-      }
-    };
-
-    document.getElementById("resetBtn").onclick = () => {
-      if (confirm("إعادة ضبط البيانات الافتراضية؟")) {
-        data = structuredClone(defaultData);
-        saveData();
-      }
-    };
-
-    checkAuth();
   </script>
 </body>
 </html>
