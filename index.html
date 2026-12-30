@@ -1,341 +1,993 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>كورة 75 - مشاهدة لايف</title>
+  <title>لايف 75 | بث مباشر ومباريات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     :root {
-      --bg: #0b1113;
-      --card: #121b1e;
-      --group-bg: #0f171a;
-      --border: #223237;
-      --accent: #10b981;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --l75-bg: #0b0f17;
+      --l75-card: #121826;
+      --l75-card-hover: #172033;
+      --l75-border: #1f293d;
+      --l75-text: #f3f4f6;
+      --l75-muted: #9ca3af;
+      --l75-accent: #10b981;
+      --l75-live: #f59e0b;
+      --l75-danger: #ef4444;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .wrap { max-width: 900px; margin: 0 auto; }
-    header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 14px; gap: 10px; flex-wrap: wrap;
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Cairo", system-ui, sans-serif;
+      background: var(--l75-bg);
+      color: var(--l75-text);
+      line-height: 1.6;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 20px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    button, select {
-      background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px;
+
+    /* الهيدر */
+    .l75-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 15, 23, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--l75-border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
     }
-    button.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
-    .player-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 12px; margin-bottom: 16px;
+
+    .l75-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.3rem;
+      user-select: none;
     }
-    .player-top {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+
+    .l75-badge {
+      background: var(--l75-accent);
+      color: #052e16;
+      padding: 1px 10px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 800;
     }
-    .player-title { font-weight: 800; font-size: 15px; }
-    .servers { display: flex; gap: 6px; flex-wrap: wrap; }
-    .stage {
-      position: relative; width: 100%; aspect-ratio: 16 / 9;
-      background: #050809; border-radius: 12px; overflow: hidden;
-      border: 1px solid var(--border);
+
+    .l75-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
     }
-    .stage iframe, .stage video { width: 100%; height: 100%; border: 0; display: block; }
-    .empty-player {
-      height: 100%; display: flex; align-items: center; justify-content: center;
-      color: var(--muted); padding: 16px; text-align: center; font-size: 14px;
+
+    .l75-tab {
+      background: transparent;
+      color: var(--l75-muted);
+      border: 1px solid var(--l75-border);
+      padding: 6px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.2s;
     }
-    .notice {
-      background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25);
-      color: #a7f3d0; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 16px;
+
+    .l75-tab:hover {
+      border-color: var(--l75-accent);
+      color: var(--l75-text);
     }
-    .leagues { display: grid; gap: 14px; }
-    .league-box { background: var(--group-bg); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
-    .league-head {
-      width: 100%; display: flex; justify-content: space-between; align-items: center;
-      background: rgba(255, 255, 255, 0.02); border: 0; border-bottom: 1px solid var(--border);
-      border-radius: 0; padding: 12px 16px; text-align: right;
+
+    .l75-tab.is-active {
+      background: var(--l75-accent);
+      color: #052e16;
+      border-color: var(--l75-accent);
     }
-    .league-title { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
-    .league-logo {
-      width: 26px; height: 26px; object-fit: contain; background: var(--card);
-      border-radius: 6px; padding: 3px; border: 1px solid var(--border);
+
+    .l75-admin-trigger {
+      background: #192236;
+      color: var(--l75-text);
+      border: 1px solid var(--l75-border);
+      padding: 6px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-    .league-count {
-      font-size: 12px; color: var(--muted); background: var(--card);
-      padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
+
+    .l75-admin-trigger:hover {
+      border-color: var(--l75-live);
+      color: var(--l75-live);
     }
-    .league-matches { padding: 12px; display: grid; gap: 10px; }
-    .league-box.collapsed .league-matches { display: none; }
-    .match { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
-    .meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-    .badge { padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 11px; }
-    .badge.live { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-    .badge.ns { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
-    .badge.ft { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
-    .teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
-    .team { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .team.away { justify-content: flex-end; text-align: left; }
-    .team img {
-      width: 34px; height: 34px; object-fit: contain; background: #0b1113;
-      border-radius: 8px; padding: 4px; border: 1px solid var(--border); flex-shrink: 0;
+
+    /* الحاوية الرئيسية */
+    .l75-container {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      gap: 24px;
     }
-    .team span { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .score {
-      font-size: 18px; font-weight: 900; padding: 6px 12px; border-radius: 10px;
-      background: #0b1113; border: 1px solid var(--border); min-width: 78px; text-align: center; direction: ltr;
+
+    /* صندوق المشغل */
+    .l75-player-box {
+      background: var(--l75-card);
+      border: 1px solid var(--l75-border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
-    .actions { display: flex; justify-content: flex-end; margin-top: 10px; gap: 8px; }
-    .watch-btn { background: var(--accent); color: #052e16; border-color: var(--accent); }
+
+    .l75-player-bar {
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--l75-border);
+    }
+
+    .l75-player-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .l75-live-pill {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--l75-live);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .l75-live-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--l75-live);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .l75-frame-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #05070c;
+    }
+
+    .l75-frame-wrap iframe,
+    .l75-frame-wrap video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .l75-fallback {
+      height: 100%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--l75-muted);
+    }
+
+    .l75-servers {
+      padding: 12px 18px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .l75-btn {
+      background: #192236;
+      color: var(--l75-text);
+      border: 1px solid var(--l75-border);
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .l75-btn:hover {
+      background: #222e47;
+    }
+
+    .l75-btn.is-selected {
+      border-color: var(--l75-accent);
+      color: var(--l75-accent);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .l75-btn-primary {
+      background: var(--l75-accent);
+      color: #052e16;
+      border-color: var(--l75-accent);
+    }
+
+    .l75-btn-primary:hover {
+      background: #0ea5e9;
+      border-color: #0ea5e9;
+      color: #fff;
+    }
+
+    /* شبكة البطاقات */
+    .l75-section-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .l75-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .l75-card {
+      background: var(--l75-card);
+      border: 1px solid var(--l75-border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .l75-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--l75-accent);
+      background: var(--l75-card-hover);
+    }
+
+    .l75-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .l75-card-logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      background: #0b0f17;
+      border-radius: 8px;
+      padding: 4px;
+      border: 1px solid var(--l75-border);
+    }
+
+    .l75-card-title {
+      font-weight: 800;
+      font-size: 1.02rem;
+    }
+
+    .l75-card-meta {
+      color: var(--l75-muted);
+      font-size: 0.85rem;
+    }
+
+    /* شريط حساباتنا */
+    .l75-socials-card {
+      background: var(--l75-card);
+      border: 1px solid var(--l75-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .l75-socials-info h3 {
+      margin: 0 0 4px 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .l75-socials-info p {
+      margin: 0;
+      color: var(--l75-muted);
+      font-size: 0.88rem;
+    }
+
+    .l75-socials-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .l75-social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: #192236;
+      border: 1px solid var(--l75-border);
+      color: var(--l75-text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .l75-social-btn:hover {
+      border-color: var(--l75-accent);
+      color: var(--l75-accent);
+      transform: translateY(-2px);
+    }
+
+    .l75-social-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    /* الفوتر */
+    .l75-footer {
+      border-top: 1px solid var(--l75-border);
+      margin-top: 30px;
+      padding: 20px 16px;
+      text-align: center;
+      color: var(--l75-muted);
+      font-size: 0.85rem;
+    }
+
+    /* درج إدارة البث (الأدمن) */
+    .l75-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 40;
+      display: none;
+    }
+
+    .l75-drawer-backdrop.is-open {
+      display: block;
+    }
+
+    .l75-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: var(--l75-card);
+      border-right: 1px solid var(--l75-border);
+      z-index: 50;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .l75-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .l75-drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--l75-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .l75-drawer-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .l75-admin-section {
+      background: var(--l75-bg);
+      border: 1px solid var(--l75-border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .l75-admin-section h4 {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--l75-accent);
+    }
+
+    .l75-input, .l75-select {
+      width: 100%;
+      background: var(--l75-card);
+      border: 1px solid var(--l75-border);
+      color: var(--l75-text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .l75-input:focus, .l75-select:focus {
+      outline: none;
+      border-color: var(--l75-accent);
+    }
+
+    .l75-admin-item {
+      background: var(--l75-card);
+      border: 1px solid var(--l75-border);
+      border-radius: 8px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .l75-admin-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .l75-admin-row {
+      display: flex;
+      gap: 6px;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand"><span class="dot"></span> كورة 75</div>
-      <div class="controls">
-        <select id="leagueSelect"><option value="all">كل البطولات</option></select>
-        <button class="active" data-filter="all">الكل</button>
-        <button data-filter="live">مباشر الآن</button>
-        <button data-filter="upcoming">قادمة</button>
-        <button id="toggleScores">إخفاء النتيجة</button>
-      </div>
-    </header>
+  <!-- الشريط العلوي -->
+  <header class="l75-header">
+    <div class="l75-brand">
+      <span>لايف</span>
+      <span class="l75-badge">75</span>
+    </div>
 
-    <section class="player-box">
-      <div class="player-top">
-        <div class="player-title" id="playerTitle">اختر مباراة واضغط «مشاهدة البث»</div>
-        <div class="servers" id="servers"></div>
+    <nav class="l75-nav" id="l75Nav">
+      <button class="l75-tab is-active" data-tab="all">الرئيسية</button>
+      <button class="l75-tab" data-tab="matches">المباريات</button>
+      <button class="l75-tab" data-tab="channels">القنوات</button>
+    </nav>
+
+    <button class="l75-admin-trigger" id="l75OpenAdmin">
+      <span>⚙️ إدارة البث</span>
+    </button>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="l75-container">
+    <!-- مشغل البث المباشر -->
+    <section class="l75-player-box">
+      <div class="l75-player-bar">
+        <div class="l75-player-info">
+          <strong id="l75ActiveTitle">جاري التحميل...</strong>
+          <span class="l75-live-pill">
+            <span class="l75-live-dot"></span>
+            <span id="l75ActiveTag">مباشر</span>
+          </span>
+        </div>
+        <a class="l75-btn" id="l75ExternalLink" href="#" target="_blank" rel="noopener noreferrer">
+          فتح المصدر الخارجي ↗
+        </a>
       </div>
-      <div class="stage" id="stage">
-        <div class="empty-player">لا يوجد بث شغال حالياً — أضف روابطك في ملف streams.json ثم اختر المباراة.</div>
-      </div>
+
+      <div class="l75-frame-wrap" id="l75FrameWrap"></div>
+      <div class="l75-servers" id="l75Servers"></div>
     </section>
 
-    <div id="notice" class="notice">جاري تحميل المباريات...</div>
-    <div id="leagues" class="leagues"></div>
-  </div>
+    <!-- قائمة المباريات والقنوات -->
+    <section>
+      <h2 class="l75-section-title" id="l75GridHeading">البثوث المتاحة الآن</h2>
+      <div class="l75-grid" id="l75CardsGrid"></div>
+    </section>
+
+    <!-- قسم حسابات التواصل الاجتماعي -->
+    <section class="l75-socials-card" id="l75SocialsSection" style="display: none;">
+      <div class="l75-socials-info">
+        <h3>تابع لايف 75 على منصات التواصل</h3>
+        <p>تحديثات المباريات والروابط السريعة أولاً بأول</p>
+      </div>
+      <div class="l75-socials-links" id="l75SocialsLinks"></div>
+    </section>
+  </main>
+
+  <footer class="l75-footer">
+    لايف 75 — منصة البث المباشر للمباريات والقنوات
+  </footer>
+
+  <!-- درج إدارة البث (الأدمن) -->
+  <div class="l75-drawer-backdrop" id="l75Backdrop"></div>
+  <aside class="l75-drawer" id="l75Drawer">
+    <div class="l75-drawer-header">
+      <strong>لوحة إدارة لايف 75</strong>
+      <button class="l75-btn" id="l75CloseAdmin">✕ إغلاق</button>
+    </div>
+
+    <div class="l75-drawer-body">
+      <!-- إضافة بث جديد -->
+      <div class="l75-admin-section">
+        <h4>+ إضافة مباراة أو قناة جديدة</h4>
+        <select class="l75-select" id="newItemType">
+          <option value="matches">مباراة</option>
+          <option value="channels">قناة مباشرة</option>
+        </select>
+        <input class="l75-input" id="newItemTitle" placeholder="العنوان (مثال: الأهلي والاتحاد)" />
+        <input class="l75-input" id="newItemMeta" placeholder="الوصف (مثال: دوري روشن • 9:00 م)" />
+        <input class="l75-input" id="newItemUrl" placeholder="رابط البث (m3u8 أو رابط تضمين)" dir="ltr" />
+        <button class="l75-btn l75-btn-primary" id="addItemBtn">إضافة للبث الآن</button>
+      </div>
+
+      <!-- إدارة العناصر الحالية -->
+      <div class="l75-admin-section">
+        <h4>إدارة المباريات والقنوات</h4>
+        <div id="adminItemsList" style="display: grid; gap: 8px;"></div>
+      </div>
+
+      <!-- إدارة حسابات التواصل -->
+      <div class="l75-admin-section">
+        <h4>حساباتنا (روابط التواصل)</h4>
+        <input class="l75-input" id="socialX" placeholder="رابط حساب X (تويتر سابقاً)" dir="ltr" />
+        <input class="l75-input" id="socialInsta" placeholder="رابط حساب إنستقرام" dir="ltr" />
+        <input class="l75-input" id="socialSnap" placeholder="رابط حساب سناب شات" dir="ltr" />
+        <input class="l75-input" id="socialTiktok" placeholder="رابط حساب تيك توك" dir="ltr" />
+        <button class="l75-btn l75-btn-primary" id="saveSocialsBtn">حفظ روابط الحسابات</button>
+      </div>
+
+      <!-- تصدير لـ Firebase -->
+      <div class="l75-admin-section">
+        <h4>مزامنة Firebase</h4>
+        <button class="l75-btn" id="copyJsonBtn">📋 نسخ هيكل Firebase JSON</button>
+        <button class="l75-btn" id="resetDataBtn" style="color: var(--l75-danger);">إعادة ضبط البيانات الافتراضية</button>
+      </div>
+    </div>
+  </aside>
 
   <script>
-    const FALLBACK_LOGO =
-      "data:image/svg+xml;utf8," +
-      encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" rx="8" fill="#1e293b"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#94a3b8" font-size="14" font-family="sans-serif">FC</text></svg>`);
+    const STORAGE_KEY = "live75_data_v1";
 
-    let allMatches = [];
-    let streamsData = { byId: {}, byTeams: {}, default: [] };
-    let currentStatus = "all";
-    let currentLeague = "all";
-    let hideScores = false;
+    const defaultData = {
+      matches: [
+        {
+          id: "ahli_match",
+          type: "matches",
+          title: "الأهلي — مباراة اليوم",
+          meta: "تغطية مباشرة • سيرفرات متعددة",
+          enabled: true,
+          servers: [
+            { name: "سيرفر 1 (HD)", url: "" },
+            { name: "سيرفر 2 (احتياطي)", url: "" }
+          ]
+        }
+      ],
+      channels: [
+        {
+          id: "rotana_khalijia",
+          type: "channels",
+          title: "روتانا خليجية",
+          meta: "قناة ترفيهية • منوعات وبرامج",
+          logo: "https://i.imgur.com/6HMluzv.png",
+          enabled: true,
+          servers: [
+            {
+              name: "البث المباشر (HLS)",
+              url: "https://rotana.hibridcdn.net/rotananet/khaleejiya_net-7Y83PP5adWixDF93/playlist.m3u8"
+            },
+            {
+              name: "الموقع الرسمي",
+              url: "https://rotana.net"
+            }
+          ]
+        }
+      ],
+      socials: {
+        x: "https://x.com",
+        instagram: "",
+        snapchat: "",
+        tiktok: ""
+      }
+    };
+
+    let appData = loadData();
+    let currentTab = "all";
+    let activeItem = null;
+    let activeServerIndex = 0;
     let hlsInstance = null;
 
-    function normalizeMatches(raw) {
-      const list = Array.isArray(raw) ? raw : Array.isArray(raw?.response) ? raw.response : [];
-      return list.map((item, idx) => {
-        if (item.home && item.away) {
-          return {
-            id: String(item.id ?? idx),
-            league: item.league || "بطولة غير مصنفة",
-            leagueLogo: item.leagueLogo || FALLBACK_LOGO,
-            status: item.status || "upcoming",
-            time: item.time || "",
-            home: { name: item.home.name || "فريق 1", logo: item.home.logo || FALLBACK_LOGO, score: item.home.score ?? null },
-            away: { name: item.away.name || "فريق 2", logo: item.away.logo || FALLBACK_LOGO, score: item.away.score ?? null }
-          };
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return structuredClone(defaultData);
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      renderAll();
+    }
+
+    function getAllEnabledItems() {
+      return [
+        ...(appData.matches || []),
+        ...(appData.channels || [])
+      ].filter((item) => item && item.enabled);
+    }
+
+    function renderPlayer() {
+      const titleEl = document.getElementById("l75ActiveTitle");
+      const tagEl = document.getElementById("l75ActiveTag");
+      const frameWrapEl = document.getElementById("l75FrameWrap");
+      const serversEl = document.getElementById("l75Servers");
+      const externalLinkEl = document.getElementById("l75ExternalLink");
+
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+
+      const items = getAllEnabledItems();
+      if (!activeItem || !items.some((i) => i.id === activeItem.id)) {
+        activeItem = items.find((i) => i.id === "rotana_khalijia") || items[0] || null;
+        activeServerIndex = 0;
+      }
+
+      if (!activeItem) {
+        titleEl.textContent = "لا يوجد بث مفعّل حالياً";
+        tagEl.textContent = "متوقف";
+        frameWrapEl.innerHTML = `<div class="l75-fallback">لا توجد مباريات أو قنوات مفعّلة في الوقت الحالي.</div>`;
+        serversEl.innerHTML = "";
+        externalLinkEl.style.display = "none";
+        return;
+      }
+
+      titleEl.textContent = activeItem.title;
+      tagEl.textContent = activeItem.type === "channels" ? "قناة مباشرة" : "مباراة";
+
+      const servers = activeItem.servers || [];
+      const current = servers[activeServerIndex] || { url: "" };
+
+      if (current.url) {
+        externalLinkEl.style.display = "inline-flex";
+        externalLinkEl.href = current.url;
+      } else {
+        externalLinkEl.style.display = "none";
+      }
+
+      frameWrapEl.innerHTML = "";
+      if (!current.url) {
+        frameWrapEl.innerHTML = `<div class="l75-fallback">لم يتم إضافة رابط البث لـ <strong>${activeItem.title}</strong> بعد. أضف الرابط من «إدارة البث».</div>`;
+      } else if (current.url.includes(".m3u8")) {
+        const video = document.createElement("video");
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        frameWrapEl.appendChild(video);
+
+        if (video.canPlayType("application/vnd.apple.mpegurl")) {
+          video.src = current.url;
+        } else if (window.Hls && window.Hls.isSupported()) {
+          hlsInstance = new window.Hls({ enableWorker: true });
+          hlsInstance.loadSource(current.url);
+          hlsInstance.attachMedia(video);
+          hlsInstance.on(window.Hls.Events.ERROR, (_, data) => {
+            if (data.fatal) {
+              frameWrapEl.innerHTML = `<div class="l75-fallback">تعذر تشغيل البث داخل الصفحة (قد يكون بسبب قيود السيرفر). استخدم زر <strong>فتح المصدر الخارجي</strong> بالأعلى أو اختر سيرفراً بديلاً.</div>`;
+            }
+          });
+        } else {
+          frameWrapEl.innerHTML = `<div class="l75-fallback">المتصفح لا يدعم تشغيل HLS مباشرة.</div>`;
         }
-        const shortCode = item.fixture?.status?.short || "NS";
-        const status = ["1H", "2H", "HT", "ET", "P", "LIVE"].includes(shortCode)
-          ? "live"
-          : ["FT", "AET", "PEN"].includes(shortCode)
-          ? "finished"
-          : "upcoming";
-        return {
-          id: String(item.fixture?.id ?? idx),
-          league: item.league?.name || "بطولة غير مصنفة",
-          leagueLogo: item.league?.logo || FALLBACK_LOGO,
-          status,
-          time: status === "live" ? `${item.fixture?.status?.elapsed || ""}’` : (item.fixture?.date || "").slice(11, 16),
-          home: { name: item.teams?.home?.name || "فريق 1", logo: item.teams?.home?.logo || FALLBACK_LOGO, score: item.goals?.home ?? null },
-          away: { name: item.teams?.away?.name || "فريق 2", logo: item.teams?.away?.logo || FALLBACK_LOGO, score: item.goals?.away ?? null }
+      } else {
+        frameWrapEl.innerHTML = `<iframe src="${current.url}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="no-referrer"></iframe>`;
+      }
+
+      serversEl.innerHTML = "";
+      servers.forEach((srv, idx) => {
+        const btn = document.createElement("button");
+        btn.className = `l75-btn ${idx === activeServerIndex ? "is-selected" : ""}`;
+        btn.textContent = srv.name || `سيرفر ${idx + 1}`;
+        btn.onclick = () => {
+          activeServerIndex = idx;
+          renderPlayer();
         };
+        serversEl.appendChild(btn);
       });
     }
 
-    function getMatchStreams(match) {
-      const key = `${match.home.name} vs ${match.away.name}`;
-      if (streamsData.byId?.[match.id]?.length) return streamsData.byId[match.id];
-      if (streamsData.byTeams?.[key]?.length) return streamsData.byTeams[key];
-      return streamsData.default || [];
-    }
-
-    function playStream(source) {
-      const stage = document.getElementById("stage");
-      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
-      if (!source || !source.url) {
-        stage.innerHTML = `<div class="empty-player">لا يوجد رابط بث مضاف لهذه المباراة في streams.json</div>`;
-        return;
-      }
-      if (source.type === "hls" || source.url.includes(".m3u8")) {
-        stage.innerHTML = `<video id="videoPlayer" controls autoplay playsinline></video>`;
-        const video = document.getElementById("videoPlayer");
-        if (window.Hls && Hls.isSupported()) {
-          hlsInstance = new Hls();
-          hlsInstance.loadSource(source.url);
-          hlsInstance.attachMedia(video);
-        } else {
-          video.src = source.url;
-        }
-      } else {
-        stage.innerHTML = `<iframe src="${source.url}" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>`;
-      }
-    }
-
-    function openMatchPlayer(matchId) {
-      const match = allMatches.find((m) => m.id === String(matchId));
-      if (!match) return;
-      const list = getMatchStreams(match);
-      document.getElementById("playerTitle").textContent = `${match.home.name} × ${match.away.name} (${match.league})`;
-      const serversEl = document.getElementById("servers");
-
-      if (!list.length) {
-        serversEl.innerHTML = "";
-        playStream(null);
-      } else {
-        serversEl.innerHTML = list
-          .map((s, i) => `<button type="button" class="${i === 0 ? "active" : ""}" data-idx="${i}">${s.label || `سيرفر ${i + 1}`}</button>`)
-          .join("");
-        serversEl.querySelectorAll("button").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            serversEl.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
-            btn.classList.add("active");
-            playStream(list[Number(btn.dataset.idx)]);
-          });
-        });
-        playStream(list[0]);
-      }
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function populateLeagueSelect() {
-      const select = document.getElementById("leagueSelect");
-      const names = [...new Set(allMatches.map((m) => m.league))];
-      select.innerHTML = `<option value="all">كل البطولات</option>` +
-        names.map((n) => `<option value="${n.replace(/"/g, "&quot;")}">${n}</option>`).join("");
-      if (!names.includes(currentLeague)) currentLeague = "all";
-      select.value = currentLeague;
-    }
-
-    function render() {
-      const container = document.getElementById("leagues");
-      const filtered = allMatches.filter((m) =>
-        (currentStatus === "all" || m.status === currentStatus) &&
-        (currentLeague === "all" || m.league === currentLeague)
+    function renderGrid() {
+      const gridEl = document.getElementById("l75CardsGrid");
+      const headingEl = document.getElementById("l75GridHeading");
+      const items = getAllEnabledItems().filter((item) =>
+        currentTab === "all" ? true : item.type === currentTab
       );
 
-      if (!filtered.length) {
-        container.innerHTML = `<div class="match">لا توجد مباريات مطابقة للفلتر الحالي.</div>`;
+      headingEl.textContent =
+        currentTab === "matches" ? "جدول المباريات" :
+        currentTab === "channels" ? "القنوات المباشرة" : "البثوث المتاحة الآن";
+
+      gridEl.innerHTML = "";
+      if (items.length === 0) {
+        gridEl.innerHTML = `<div style="color: var(--l75-muted);">لا توجد عناصر مفعّلة في هذا القسم حالياً.</div>`;
         return;
       }
 
-      const grouped = new Map();
-      for (const m of filtered) {
-        if (!grouped.has(m.league)) grouped.set(m.league, { name: m.league, logo: m.leagueLogo, matches: [] });
-        grouped.get(m.league).matches.push(m);
-      }
+      items.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "l75-card";
+        const logoHtml = item.logo
+          ? `<img class="l75-card-logo" src="${item.logo}" alt="${item.title}" />`
+          : "";
 
-      container.innerHTML = [...grouped.values()].map((group) => {
-        const rows = group.matches.map((m) => {
-          const badgeClass = m.status === "live" ? "live" : m.status === "finished" ? "ft" : "ns";
-          const badgeText = m.status === "live" ? "مباشر" : m.status === "finished" ? "انتهت" : "قادمة";
-          const scoreText = hideScores
-            ? "مخفي"
-            : (m.home.score !== null && m.away.score !== null ? `${m.home.score} - ${m.away.score}` : "VS");
-
-          return `
-            <article class="match">
-              <div class="meta">
-                <span>${m.time || "—"}</span>
-                <span class="badge ${badgeClass}">${badgeText}</span>
-              </div>
-              <div class="teams">
-                <div class="team">
-                  <img src="${m.home.logo}" alt="${m.home.name}" onerror="this.src='${FALLBACK_LOGO}'" />
-                  <span>${m.home.name}</span>
-                </div>
-                <div class="score">${scoreText}</div>
-                <div class="team away">
-                  <span>${m.away.name}</span>
-                  <img src="${m.away.logo}" alt="${m.away.name}" onerror="this.src='${FALLBACK_LOGO}'" />
-                </div>
-              </div>
-              <div class="actions">
-                <button type="button" class="watch-btn" onclick="openMatchPlayer('${m.id}')">مشاهدة البث</button>
-              </div>
-            </article>
-          `;
-        }).join("");
-
-        return `
-          <section class="league-box">
-            <button type="button" class="league-head" onclick="this.parentElement.classList.toggle('collapsed')">
-              <span class="league-title">
-                <img class="league-logo" src="${group.logo}" alt="${group.name}" onerror="this.src='${FALLBACK_LOGO}'" />
-                <span>${group.name}</span>
-              </span>
-              <span class="league-count">${group.matches.length} مباراة</span>
-            </button>
-            <div class="league-matches">${rows}</div>
-          </section>
+        card.innerHTML = `
+          <div>
+            <div class="l75-card-header">
+              ${logoHtml}
+              <div class="l75-card-title">${item.title}</div>
+            </div>
+            <div class="l75-card-meta" style="margin-top: 6px;">${item.meta || ""}</div>
+          </div>
         `;
-      }).join("");
-    }
 
-    async function init() {
-      const notice = document.getElementById("notice");
-      try {
-        const sRes = await fetch(`./streams.json?t=${Date.now()}`, { cache: "no-store" });
-        if (sRes.ok) streamsData = await sRes.json();
-      } catch (_) {}
+        const playBtn = document.createElement("button");
+        playBtn.className = `l75-btn ${activeItem && activeItem.id === item.id ? "l75-btn-primary" : ""}`;
+        playBtn.textContent = activeItem && activeItem.id === item.id ? "يُعرض الآن" : "مشاهدة الآن";
+        playBtn.onclick = () => {
+          activeItem = item;
+          activeServerIndex = 0;
+          renderPlayer();
+          renderGrid();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
 
-      try {
-        const res = await fetch(`./matches.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        allMatches = normalizeMatches(data);
-        notice.textContent = `تم التحميل (${allMatches.length} مباراة) — اضغط «مشاهدة البث» لتشغيل السيرفر.`;
-      } catch (e) {
-        allMatches = [];
-        notice.textContent = "تعذر قراءة matches.json حالياً.";
-      }
-      populateLeagueSelect();
-      render();
-    }
-
-    document.querySelectorAll(".controls button[data-filter]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".controls button[data-filter]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentStatus = btn.dataset.filter;
-        render();
+        card.appendChild(playBtn);
+        gridEl.appendChild(card);
       });
+    }
+
+    function renderSocials() {
+      const sectionEl = document.getElementById("l75SocialsSection");
+      const linksEl = document.getElementById("l75SocialsLinks");
+      const s = appData.socials || {};
+
+      const platforms = [
+        {
+          key: "x",
+          label: "منصة X",
+          url: s.x,
+          icon: `<svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`
+        },
+        {
+          key: "instagram",
+          label: "إنستقرام",
+          url: s.instagram,
+          icon: `<svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>`
+        },
+        {
+          key: "snapchat",
+          label: "سناب شات",
+          url: s.snapchat,
+          icon: `<svg viewBox="0 0 24 24"><path d="M12 2c2.97 0 5.34 2.21 5.34 5.21 0 .79-.16 1.56-.33 2.13.31.14.68.21 1.03.21.58 0 1.12-.24 1.44-.24.49 0 .93.36.93.83 0 .54-.56.92-1.39 1.24-.38.15-.63.34-.63.65 0 .25.19.55.56.95 1.15 1.24 2.75 2.09 3.69 2.33.34.09.56.34.56.66 0 .53-.75.95-1.92 1.19-.36.07-.53.31-.64.79-.13.56-.31 1.06-.82 1.06-.34 0-.77-.16-1.37-.16-.73 0-1.44.19-2.29.66-.93.51-1.97 1.09-3.36 1.09s-2.43-.58-3.36-1.09c-.85-.47-1.56-.66-2.29-.66-.6 0-1.03.16-1.37.16-.51 0-.69-.5-.82-1.06-.11-.48-.28-.72-.64-.79-1.17-.24-1.92-.66-1.92-1.19 0-.32.22-.57.56-.66.94-.24 2.54-1.09 3.69-2.33.37-.4.56-.7.56-.95 0-.31-.25-.5-.63-.65-.83-.32-1.39-.7-1.39-1.24 0-.47.44-.83.93-.83.32 0 .86.24 1.44.24.35 0 .72-.07 1.03-.21-.17-.57-.33-1.34-.33-2.13C6.66 4.21 9.03 2 12 2z"/></svg>`
+        },
+        {
+          key: "tiktok",
+          label: "تيك توك",
+          url: s.tiktok,
+          icon: `<svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`
+        }
+      ].filter((p) => p.url && p.url.trim() !== "");
+
+      if (platforms.length === 0) {
+        sectionEl.style.display = "none";
+        return;
+      }
+
+      sectionEl.style.display = "flex";
+      linksEl.innerHTML = platforms
+        .map(
+          (p) => `
+          <a class="l75-social-btn" href="${p.url}" target="_blank" rel="noopener noreferrer">
+            ${p.icon}
+            <span>${p.label}</span>
+          </a>
+        `
+        )
+        .join("");
+    }
+
+    function renderAdminPanel() {
+      const listEl = document.getElementById("adminItemsList");
+      listEl.innerHTML = "";
+
+      const allItems = [
+        ...(appData.matches || []).map((m) => ({ ...m, collection: "matches" })),
+        ...(appData.channels || []).map((c) => ({ ...c, collection: "channels" }))
+      ];
+
+      allItems.forEach((item) => {
+        const box = document.createElement("div");
+        box.className = "l75-admin-item";
+
+        const top = document.createElement("div");
+        top.className = "l75-admin-item-top";
+        top.innerHTML = `<strong>${item.title}</strong>`;
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.className = "l75-btn";
+        toggleBtn.style.padding = "4px 10px";
+        toggleBtn.style.fontSize = "0.78rem";
+        toggleBtn.style.color = item.enabled ? "var(--l75-accent)" : "var(--l75-danger)";
+        toggleBtn.textContent = item.enabled ? "مفعّل ✓" : "مخفي ✕";
+        toggleBtn.onclick = () => {
+          const target = appData[item.collection].find((x) => x.id === item.id);
+          if (target) target.enabled = !target.enabled;
+          saveData();
+        };
+        top.appendChild(toggleBtn);
+
+        const row = document.createElement("div");
+        row.className = "l75-admin-row";
+        const urlInput = document.createElement("input");
+        urlInput.className = "l75-input";
+        urlInput.dir = "ltr";
+        urlInput.placeholder = "رابط السيرفر الأول";
+        urlInput.value = (item.servers && item.servers[0] && item.servers[0].url) || "";
+
+        const saveUrlBtn = document.createElement("button");
+        saveUrlBtn.className = "l75-btn l75-btn-primary";
+        saveUrlBtn.textContent = "حفظ";
+        saveUrlBtn.onclick = () => {
+          const target = appData[item.collection].find((x) => x.id === item.id);
+          if (target) {
+            if (!target.servers || !target.servers.length) {
+              target.servers = [{ name: "سيرفر 1", url: "" }];
+            }
+            target.servers[0].url = urlInput.value.trim();
+            saveData();
+          }
+        };
+
+        row.appendChild(urlInput);
+        row.appendChild(saveUrlBtn);
+
+        box.appendChild(top);
+        box.appendChild(row);
+        listEl.appendChild(box);
+      });
+
+      const s = appData.socials || {};
+      document.getElementById("socialX").value = s.x || "";
+      document.getElementById("socialInsta").value = s.instagram || "";
+      document.getElementById("socialSnap").value = s.snapchat || "";
+      document.getElementById("socialTiktok").value = s.tiktok || "";
+    }
+
+    function renderAll() {
+      renderPlayer();
+      renderGrid();
+      renderSocials();
+      renderAdminPanel();
+    }
+
+    // التنقل بين التبويبات
+    document.getElementById("l75Nav").addEventListener("click", (e) => {
+      const btn = e.target.closest(".l75-tab");
+      if (!btn) return;
+      currentTab = btn.dataset.tab;
+      document.querySelectorAll(".l75-tab").forEach((t) => t.classList.toggle("is-active", t === btn));
+      renderGrid();
     });
 
-    document.getElementById("leagueSelect").addEventListener("change", (e) => {
-      currentLeague = e.target.value;
-      render();
-    });
+    // فتح وإغلاق لوحة الإدارة
+    const drawer = document.getElementById("l75Drawer");
+    const backdrop = document.getElementById("l75Backdrop");
+    document.getElementById("l75OpenAdmin").onclick = () => {
+      drawer.classList.add("is-open");
+      backdrop.classList.add("is-open");
+    };
+    const closeDrawer = () => {
+      drawer.classList.remove("is-open");
+      backdrop.classList.remove("is-open");
+    };
+    document.getElementById("l75CloseAdmin").onclick = closeDrawer;
+    backdrop.onclick = closeDrawer;
 
-    document.getElementById("toggleScores").addEventListener("click", (e) => {
-      hideScores = !hideScores;
-      e.target.textContent = hideScores ? "إظهار النتيجة" : "إخفاء النتيجة";
-      render();
-    });
+    // إضافة عنصر جديد
+    document.getElementById("addItemBtn").onclick = () => {
+      const type = document.getElementById("newItemType").value;
+      const title = document.getElementById("newItemTitle").value.trim();
+      const meta = document.getElementById("newItemMeta").value.trim();
+      const url = document.getElementById("newItemUrl").value.trim();
 
-    init();
+      if (!title) return alert("اكتب عنوان المباراة أو القناة أولاً.");
+
+      appData[type].push({
+        id: "item_" + Date.now(),
+        type,
+        title,
+        meta: meta || (type === "channels" ? "بث مباشر" : "مباراة اليوم"),
+        enabled: true,
+        servers: [{ name: "سيرفر 1", url }]
+      });
+
+      document.getElementById("newItemTitle").value = "";
+      document.getElementById("newItemMeta").value = "";
+      document.getElementById("newItemUrl").value = "";
+      saveData();
+    };
+
+    // حفظ روابط حسابات التواصل
+    document.getElementById("saveSocialsBtn").onclick = () => {
+      appData.socials = {
+        x: document.getElementById("socialX").value.trim(),
+        instagram: document.getElementById("socialInsta").value.trim(),
+        snapchat: document.getElementById("socialSnap").value.trim(),
+        tiktok: document.getElementById("socialTiktok").value.trim()
+      };
+      saveData();
+      alert("تم حفظ روابط حساباتك بنجاح!");
+    };
+
+    // نسخ JSON لـ Firebase
+    document.getElementById("copyJsonBtn").onclick = async () => {
+      const jsonStr = JSON.stringify(appData, null, 2);
+      try {
+        await navigator.clipboard.writeText(jsonStr);
+        alert("تم نسخ هيكل JSON الجاهز لـ Firebase!");
+      } catch (e) {
+        prompt("انسخ الكود التالي:", jsonStr);
+      }
+    };
+
+    // إعادة الضبط
+    document.getElementById("resetDataBtn").onclick = () => {
+      if (confirm("هل تريد استعادة البيانات الافتراضية؟")) {
+        appData = structuredClone(defaultData);
+        saveData();
+      }
+    };
+
+    renderAll();
   </script>
 </body>
 </html>
